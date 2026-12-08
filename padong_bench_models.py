@@ -162,6 +162,138 @@ class MatchedMamba(nn.Module):
         return self.head(self.out_norm(h))
 
 
+
+class RotaryPositionalEmbedding(nn.Module):
+    def __init__(self, dim: int, base: float = 10000.0):
+        super().__init__()
+        inv_freq = 1.0 / (base ** (torch.arange(0, dim, 2).float() / dim))
+        self.register_buffer("inv_freq", inv_freq, persistent=False)
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        L, Dh = x.shape[-2], x.shape[-1]
+        pos = torch.arange(L, device=x.device, dtype=self.inv_freq.dtype)
+        freqs = torch.outer(pos, self.inv_freq)
+        emb = torch.cat([freqs, freqs], dim=-1)
+        cos, sin = emb.cos()[None, None], emb.sin()[None, None]
+        x1, x2 = x[..., : Dh // 2], x[..., Dh // 2 :]
+        return (x * cos + torch.cat([-x2, x1], dim=-1) * sin).to(x.dtype)
+
+
+class MatchedRoPETransformer(nn.Module):
+    """Causal RoPE-Transformer with [dt, log(1+dt)] and FP32 autocast guard."""
+
+    def __init__(self, in_features: int, out_features: int, d_model: int, num_layers: int = 2, nhead: int = 4, ffn_mult: float = 2.0):
+        super().__init__()
+        self.nhead = nhead
+        self.dh = d_model // nhead
+        self.in_proj = nn.Linear(in_features + 2, d_model)
+        self.rope = RotaryPositionalEmbedding(self.dh)
+        self.layers = nn.ModuleList([
+            nn.ModuleDict({
+                "n1": nn.LayerNorm(d_model),
+                "qkv": nn.Linear(d_model, 3 * d_model),
+                "proj": nn.Linear(d_model, d_model),
+                "n2": nn.LayerNorm(d_model),
+                "ffn": nn.Sequential(
+                    nn.Linear(d_model, int(round(ffn_mult * d_model))),
+                    nn.GELU(),
+                    nn.Linear(int(round(ffn_mult * d_model)), d_model),
+                ),
+            })
+            for _ in range(num_layers)
+        ])
+        self.norm = nn.LayerNorm(d_model)
+        self.head = nn.Linear(d_model, out_features)
+
+    def forward(self, x: torch.Tensor, dt: torch.Tensor, reset_mask=None) -> torch.Tensor:
+        orig_dtype = x.dtype
+        B, L, _ = x.shape
+        dt_f = dt.float().clamp(min=0.0).unsqueeze(-1)
+        t_feat = torch.cat([dt_f, torch.log1p(dt_f)], dim=-1)
+        with torch.amp.autocast(device_type=x.device.type, enabled=False):
+            h = self.in_proj(torch.cat([x.float(), t_feat], dim=-1))
+            D = h.size(-1)
+            mask = torch.triu(torch.ones(L, L, device=x.device, dtype=torch.bool), 1)
+            for blk in self.layers:
+                u = blk["n1"](h)
+                qkv = blk["qkv"](u).view(B, L, 3, self.nhead, self.dh).permute(2, 0, 3, 1, 4)
+                q, k, v = self.rope(qkv[0]), self.rope(qkv[1]), qkv[2]
+                sc = (q @ k.transpose(-2, -1)) / math.sqrt(self.dh)
+                sc = sc.masked_fill(mask, float("-inf"))
+                out = (F.softmax(sc, dim=-1) @ v).transpose(1, 2).reshape(B, L, D)
+                h = h + blk["proj"](out)
+                h = h + blk["ffn"](blk["n2"](h))
+            out = self.head(self.norm(h))
+        return out.to(orig_dtype)
+
+
+class MatchedContiFormer(nn.Module):
+    """Continuous-time kernel attention comparator (ContiFormer / mTAND)."""
+
+    def __init__(self, in_features: int, out_features: int, d_model: int, num_layers: int = 2, nhead: int = 4, ffn_mult: float = 2.0):
+        super().__init__()
+        self.nhead = nhead
+        self.dh = d_model // nhead
+        self.in_proj = nn.Linear(in_features, d_model)
+        self.layers = nn.ModuleList([
+            nn.ModuleDict({
+                "n1": nn.LayerNorm(d_model),
+                "qkv": nn.Linear(d_model, 3 * d_model),
+                "tmlp": nn.Sequential(nn.Linear(1, 2 * nhead), nn.SiLU(), nn.Linear(2 * nhead, nhead)),
+                "proj": nn.Linear(d_model, d_model),
+                "n2": nn.LayerNorm(d_model),
+                "ffn": nn.Sequential(
+                    nn.Linear(d_model, int(round(ffn_mult * d_model))),
+                    nn.GELU(),
+                    nn.Linear(int(round(ffn_mult * d_model)), d_model),
+                ),
+            })
+            for _ in range(num_layers)
+        ])
+        self.norm = nn.LayerNorm(d_model)
+        self.head = nn.Linear(d_model, out_features)
+
+    def forward(self, x: torch.Tensor, dt: torch.Tensor, reset_mask=None) -> torch.Tensor:
+        orig_dtype = x.dtype
+        B, L, _ = x.shape
+        with torch.amp.autocast(device_type=x.device.type, enabled=False):
+            tau = torch.cumsum(dt.float().clamp(min=0.0), dim=1)
+            tau = tau - tau[:, :1]
+            dtau = (tau.unsqueeze(-1) - tau.unsqueeze(-2)).clamp_min(0.0).unsqueeze(-1)
+            log_dtau = torch.log1p(dtau)
+            h = self.in_proj(x.float())
+            D = h.size(-1)
+            mask = torch.triu(torch.ones(L, L, device=x.device, dtype=torch.bool), 1)
+            for blk in self.layers:
+                u = blk["n1"](h)
+                qkv = blk["qkv"](u).view(B, L, 3, self.nhead, self.dh).permute(2, 0, 3, 1, 4)
+                q, k, v = qkv[0], qkv[1], qkv[2]
+                tbias = blk["tmlp"](log_dtau).permute(0, 3, 1, 2)
+                sc = (q @ k.transpose(-2, -1)) / math.sqrt(self.dh) + tbias
+                sc = sc.masked_fill(mask, float("-inf"))
+                out = (F.softmax(sc, dim=-1) @ v).transpose(1, 2).reshape(B, L, D)
+                h = h + blk["proj"](out)
+                h = h + blk["ffn"](blk["n2"](h))
+            out = self.head(self.norm(h))
+        return out.to(orig_dtype)
+
+
+def build_undamped_padong_ablation(**kwargs) -> PadongModel:
+    """Internal Stage-1 ablation: disables Stage-1 damping (gamma_h = 0)."""
+    model = PadongModel(**kwargs)
+    for m in model.modules():
+        if m.__class__.__name__ == "PadongInterference":
+            for pname in ("raw_gamma", "gamma_raw", "log_gamma"):
+                if hasattr(m, pname):
+                    param = getattr(m, pname)
+                    with torch.no_grad():
+                        param.fill_(-40.0)
+                    param.requires_grad_(False)
+            if hasattr(m, "gamma_min"):
+                m.gamma_min = 0.0
+    return model
+
+
 def build_benchmark_models(
     in_features: int,
     out_features: int,
@@ -194,10 +326,25 @@ def build_benchmark_models(
         target_params=target, min_w=16, max_w=512, step=2,
     )
 
+    undamped = build_undamped_padong_ablation(
+        in_features=in_features, out_features=out_features,
+        d_model=d_model, num_layers=num_layers, num_heads=num_heads,
+    )
+    rope_tf, _, _ = find_matched_width(
+        lambda w: MatchedRoPETransformer(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers, nhead=nhead),
+        target_params=target, min_w=16, max_w=512, step=2 * nhead,
+    )
+    conti_tf, _, _ = find_matched_width(
+        lambda w: MatchedContiFormer(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers, nhead=nhead),
+        target_params=target, min_w=16, max_w=512, step=2 * nhead,
+    )
     return {
         "Padong": padong,
+        "Padong-Undamped": undamped,
         "DAWIN-Transformer": dawin_tf,
         "Time-Transformer": time_tf,
+        "RoPE-Transformer": rope_tf,
+        "ContiFormer": conti_tf,
         "S5": s5_model,
         "Mamba": mamba_model,
     }

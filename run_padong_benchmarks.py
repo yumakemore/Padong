@@ -19,7 +19,7 @@ from padong_bench_data import (
 )
 
 ALL_TASKS = [
-    "damped_oscillator", "dt_irrelevant",
+    "damped_oscillator", "dt_irrelevant", "long_horizon_wave_recall",
     "HalfCheetah-v5", "Hopper-v5", "Reacher-v5", "Walker2d-v5",
     "PhysioNet2012-mortality", "PhysioNet2012-imputation", "PhysioNet2012-dense",
     "ETH_UCY_JAAD-position", "ETH_UCY_JAAD-motion",
@@ -200,7 +200,7 @@ def main() -> None:
             continue
 
         bundle = get_benchmark_bundle(task, data_root=args.data_root, strict_real_data=args.strict_real_data)
-        per_model: Dict[str, List[Dict[str, float]]] = {m: [] for m in ["Padong", "DAWIN-Transformer", "Time-Transformer", "S5", "Mamba"]}
+        per_model: Dict[str, List[Dict[str, float]]] = {m: [] for m in ["Padong", "Padong-Undamped", "DAWIN-Transformer", "Time-Transformer", "RoPE-Transformer", "ContiFormer", "S5", "Mamba"]}
         for seed in SEEDS:
             torch.manual_seed(seed)
             models = build_benchmark_models(bundle.in_features, bundle.out_features)

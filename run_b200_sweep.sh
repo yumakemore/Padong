@@ -22,7 +22,7 @@ fi
 
 echo "=== [3/6] Running Synthetic & Live MuJoCo Tasks (6 Tasks, 10 Seeds) ==="
 python3 run_padong_benchmarks.py \
-    --tasks damped_oscillator dt_irrelevant HalfCheetah-v5 Hopper-v5 Reacher-v5 Walker2d-v5 \
+    --tasks damped_oscillator dt_irrelevant long_horizon_wave_recall HalfCheetah-v5 Hopper-v5 Reacher-v5 Walker2d-v5 \
     --precision "${PRECISION}" \
     --laplacian-weight "${LAP_WEIGHT}" \
     --strict-real-data \

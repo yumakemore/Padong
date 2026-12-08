@@ -1,3 +1,4 @@
+import math
 """Hybrid dataset loaders, provenance tracking, and RQ3 dt-interventions for Padong."""
 
 from dataclasses import dataclass, field
@@ -202,8 +203,48 @@ def _load_external_npz(task_name: str, data_root: Optional[str], strict_real_dat
     return bundle
 
 
+
+def _build_long_horizon_wave_recall(batch_size: int = 32, seq_len: int = 512) -> DatasetBundle:
+    """12th Benchmark Task: Long-horizon (L=512) irregular phase-interference recall."""
+    g = torch.Generator().manual_seed(20260512)
+    N = 640
+    dt = torch.rand(N, seq_len, generator=g) * 0.4 + 0.05
+    dt[:, 0] = 0.0
+    tau = torch.cumsum(dt, dim=1)
+    x = torch.randn(N, seq_len, 4, generator=g) * 0.1
+    cue = torch.randint(8, 32, (N,), generator=g)
+    phi = torch.rand(N, generator=g) * 2.0 * math.pi
+    for i in range(N):
+        c = int(cue[i].item())
+        x[i, c, 0] = torch.cos(phi[i])
+        x[i, c, 1] = torch.sin(phi[i])
+        x[i, c, 2] = 1.0
+    dtau = (tau - tau[torch.arange(N), cue].unsqueeze(1)).clamp_min(0.0)
+    y = (torch.exp(-0.02 * dtau) * torch.cos(1.5 * dtau + phi.unsqueeze(1))).unsqueeze(-1)
+    # Mask loss to final 32 steps so model must recall early cue across L=512 irregular steps
+    mask = torch.zeros_like(y)
+    mask[:, -32:, :] = 1.0
+    from torch.utils.data import DataLoader, TensorDataset
+    tr_ds = TensorDataset(x[:448], dt[:448], y[:448], mask[:448])
+    return DatasetBundle(
+        name="long_horizon_wave_recall",
+        in_features=4,
+        out_features=1,
+        task_type="regression",
+        metric_name="Masked_MSE",
+        higher_is_better=False,
+        train_loader=DataLoader(tr_ds, batch_size=batch_size, shuffle=True),
+        val_tensors={"x": x[448:544], "dt": dt[448:544], "y": y[448:544], "mask": mask[448:544]},
+        test_tensors={"x": x[544:], "dt": dt[544:], "y": y[544:], "mask": mask[544:]},
+        meta={"data_source": "analytic_long_horizon_wave_recall_L512", "seq_len": seq_len},
+    )
+
+
 def get_benchmark_bundle(
     task_name: str, data_root: Optional[str] = None, strict_real_data: bool = False, batch_size: int = 64
+
+    if task == "long_horizon_wave_recall":
+        return _build_long_horizon_wave_recall(batch_size=batch_size)
 ) -> DatasetBundle:
     if task_name == "damped_oscillator":
         return _load_damped_oscillator(irrelevant=False, batch_size=batch_size)

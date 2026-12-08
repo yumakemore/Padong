@@ -55,7 +55,7 @@ def verify_bf16_wide_range() -> None:
         with torch.no_grad(), torch.amp.autocast("cpu", dtype=torch.bfloat16):
             out = m(x, dt)
         assert torch.isfinite(out).all(), f"Non-finite BF16 output in {name}"
-    print("[PASS] BF16 autocast stability across all 5 comparators on wide-range inputs")
+    print("[PASS] BF16 autocast stability across all 8 models & comparators on wide-range inputs")
 
 
 def verify_end_to_end_pipeline() -> None:

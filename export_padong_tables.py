@@ -5,11 +5,12 @@ import json
 from pathlib import Path
 from typing import Dict, List
 
-MODEL_ORDER = ["Padong", "DAWIN-Transformer", "Time-Transformer", "S5", "Mamba"]
+MODEL_ORDER = ["Padong", "Padong-Undamped", "DAWIN-Transformer", "Time-Transformer", "RoPE-Transformer", "ContiFormer", "S5", "Mamba"]
 
 TASK_LABELS = {
     "damped_oscillator": "Damped Oscillator",
     "dt_irrelevant": "$\\Delta t$-Irrelevant Control",
+    "long_horizon_wave_recall": "Long-Horizon Wave Recall ($L=512$)",
     "HalfCheetah-v5": "HalfCheetah-v5",
     "Hopper-v5": "Hopper-v5",
     "Reacher-v5": "Reacher-v5",

@@ -9,13 +9,16 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-MODEL_ORDER = ["Padong", "DAWIN-Transformer", "Time-Transformer", "S5", "Mamba"]
+MODEL_ORDER = ["Padong", "Padong-Undamped", "DAWIN-Transformer", "Time-Transformer", "RoPE-Transformer", "ContiFormer", "S5", "Mamba"]
 MODEL_COLORS = {
     "Padong": "#B22222",
     "DAWIN-Transformer": "#CC79A7",
     "Time-Transformer": "#1B2A4A",
     "S5": "#0072B2",
     "Mamba": "#009E73",
+    "Padong-Undamped": "#E69F00",
+    "RoPE-Transformer": "#56B4E9",
+    "ContiFormer": "#7F3C8D",
 }
 MODEL_MARKERS = {
     "Padong": "o",
@@ -23,10 +26,14 @@ MODEL_MARKERS = {
     "Time-Transformer": "^",
     "S5": "s",
     "Mamba": "P",
+    "Padong-Undamped": "v",
+    "RoPE-Transformer": "<",
+    "ContiFormer": ">",
 }
 TASK_LABELS = {
     "damped_oscillator": "Damped Oscillator",
     "dt_irrelevant": "$\\Delta t$-Irrelevant Ctrl",
+    "long_horizon_wave_recall": "Wave Recall (L=512)",
     "HalfCheetah-v5": "HalfCheetah-v5",
     "Hopper-v5": "Hopper-v5 (L=4)",
     "Reacher-v5": "Reacher-v5",
