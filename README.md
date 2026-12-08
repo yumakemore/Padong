@@ -2,18 +2,20 @@
 
 **Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration**
 
-[![PyPI version](https://badge.fury.io/py/padong.svg)](https://pypi.org/project/padong/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24968225.svg)](https://doi.org/10.5281/zenodo.24968225)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Verification CI](https://github.com/yumakemore/Padong/actions/workflows/ci.yml/badge.svg)](https://github.com/yumakemore/Padong/actions/workflows/ci.yml)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb)
+[![PyPI version](https://fury.io)](https://pypi.org/project/padong/)
+[![DOI](https://zenodo.org)](https://doi.org)
+[![License: MIT](https://shields.io)](LICENSE)
+[![Verification CI](https://github.com)](https://github.com)
+[![Open In Colab](https://google.com)](https://google.com)
 
 **Padong** (from the Korean word for wave propagation and interference, *파동*) is a continuous-time sequence architecture built on [DAWIN](https://github.com/yumakemore/DAWIN) (`arXiv:2611.30025`). Each **Padong** layer fuses two closed-form continuous-time operators inside a Pre-Norm residual block:
 
 1. **Non-Local Damped Wave Interference (`PadongInterference`):** Projects events into complex wave states via `DAWINLinear`, computes pairwise phase-resonant interference modulated by the damper evolution operator **D<sub>h</sub>(Δτ<sub>ij</sub>) = exp(−(γ<sub>h</sub> + iω<sub>h</sub>)Δτ<sub>ij</sub>)** across elapsed timestamps **τ<sub>i</sub> − τ<sub>j</sub>**, and transports attended values forward in closed form without ODE solvers.
 2. **Local Associative Wave Integration (`DAWINLinear`):** Propagates high-frequency quadrature states across irregular intervals **Δt<sub>i</sub>** in ***O*(log *L*)** parallel depth with uniform BIBO stability (**γ<sub>m</sub> > 0**).
 
-## Quickstart
+## Installation & Quickstart
+
+Install the core PyTorch & Triton primitive directly from PyPI:
 
 ```bash
 pip install padong
@@ -34,62 +36,15 @@ loss = y.pow(2).mean() + 1e-4 * model.laplacian_penalty()
 loss.backward()
 ```
 
-## Theoretical Verification
+## Interactive Execution (Google Colab)
 
-```bash
-python3 verify_padong_theory.py
-```
-
-Verifies strict continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $`\gamma_h \to 0^+`$ on a uniform grid $`\tau_i = i`$), and **Theorem 3** (Uniform BIBO Stability under $`\|\mathbf{x}_i\| = 10^6`$).
-
-## Interactive Colab Quickstart
-
-Open [`Padong_Quickstart.ipynb`](Padong_Quickstart.ipynb) in Google Colab (`pip install padong`) to verify $\Delta t$-shuffling causality and plot out-of-range horizon extrapolation.
+For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A100`, `L4`, or `T4`), open [`Padong_Quickstart.ipynb`](https://google.com) directly in Google Colab (`pip install padong`) to verify $\Delta t$-shuffling causality and plot out-of-range horizon extrapolation.
 
 ## Reproducing Benchmarks, Tables & Figures
 
-Install full benchmark dependencies (including `gymnasium[mujoco]`):
+### 1. Source Setup & Verification
 
-```bash
-pip install -r requirements.txt
-```
-
-Validate parameter parity ($\le 2\%$), continuous-time causality, BIBO outlier stability, and BF16 autocast stability:
-
-```bash
-python3 verify_padong_harness.py
-```
-
-Execute the full 11-task, 10-seed (`101`–`110`) BF16 benchmark sweep, RQ3 $\Delta t$-interventions, RQ4 GPU scaling profile, and automatic LaTeX/figure export:
-
-```bash
-bash run_all_padong_benchmarks.sh
-```
-
-Outputs are saved to `results_padong/` (`master_benchmark_summary_bf16.json`, `rq4_scaling_bf16.json`, `padong_tables_bf16.tex`, and `figures/fig_padong_rq*.{pdf,png}`).
-
-## Citation
-
-```bibtex
-@software{yu2026padong,
-  author  = {Yu, Byunggu},
-  title   = {Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration},
-  year    = {2026},
-  version = {0.1.1},
-  doi     = {10.5281/zenodo.24968225},
-  url     = {https://github.com/yumakemore/Padong}
-}
-```
-
-## Installation & Runtime Policy
-
-Install the core PyTorch & Triton primitive directly from PyPI:
-
-```bash
-pip install padong
-```
-
-To reproduce the full 11-task benchmark suite, LaTeX tables, and figures from source:
+Clone the repository, install benchmark dependencies (including `gymnasium[mujoco]`), and unpack the bundled external datasets:
 
 ```bash
 git clone https://github.com/yumakemore/Padong.git
@@ -98,26 +53,18 @@ pip install -r requirements.txt
 tar -xzf data/dawin_external_data.tar.gz
 ```
 
-Following our NVIDIA B200 experimental protocol, mixed-precision runs default to `--precision bf16` with matrix-multiplication TF32 disabled (`torch.backends.cuda.matmul.allow_tf32 = False`), cuDNN TF32 enabled (`torch.backends.cudnn.allow_tf32 = True`), and FP32 accumulation retained inside the associative scan recurrence and `PadongInterference` phase-evolution kernels.
-
-## Quickstart & Verification
-
-Run both verification suites prior to launching cluster experiments:
+Run both verification suites to validate continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), **Theorem 3** (Uniform BIBO Stability under $\|\mathbf{x}_i\| = 10^6$), parameter parity ($\le 2\%$), and BF16 autocast stability:
 
 ```bash
 python3 verify_padong_theory.py
 python3 verify_padong_harness.py
 ```
 
-## Interactive Execution (Google Colab)
+Following our NVIDIA B200 experimental protocol, mixed-precision runs default to `--precision bf16` with matrix-multiplication TF32 disabled (`torch.backends.cuda.matmul.allow_tf32 = False`), cuDNN TF32 enabled (`torch.backends.cudnn.allow_tf32 = True`), and FP32 accumulation retained inside the associative scan recurrence and `PadongInterference` phase-evolution kernels.
 
-For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A100`, `L4`, or `T4`), open [`Padong_Quickstart.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb) directly in Google Colab via the badge at the top of this page.
+### 2. Full 11-Task 10-Seed Benchmark Sweep
 
-## Reproducing Benchmarks, Tables & Figures
-
-All benchmark, profiling, and export commands save outputs to `./results_padong` by default (override with `--results-dir <PATH>`).
-
-### 1. Full 11-Task 10-Seed Benchmark Sweep
+All benchmark, profiling, and export commands save outputs to `./results_padong` by default (override with `--results-dir <PATH>`):
 
 ```bash
 bash run_all_padong_benchmarks.sh
@@ -131,16 +78,10 @@ python3 run_padong_benchmarks.py --tasks PhysioNet2012-mortality PhysioNet2012-i
 python3 run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
 ```
 
-### 2. Standalone RQ4 GPU Throughput & Memory Profiling (BF16)
+### 3. Standalone RQ4 GPU Profiling & Manual Table/Figure Export
 
 ```bash
 python3 run_padong_benchmarks.py --profile-only --precision bf16 --device cuda:0
-```
-
-### 3. Single-Task 10-Seed Sweep & Manual Table/Figure Export
-
-```bash
-python3 run_padong_benchmarks.py --tasks HalfCheetah-v5 --precision bf16 --laplacian-weight 1e-4 --force
 python3 export_padong_tables.py --results-dir results_padong --precision bf16
 python3 plot_padong_figures.py --results-dir results_padong --precision bf16 --formats pdf png
 ```
@@ -166,7 +107,7 @@ If you find Padong useful in your research, please cite the software archive and
   version   = {0.1.1},
   publisher = {Zenodo},
   doi       = {10.5281/zenodo.24968225},
-  url       = {https://doi.org/10.5281/zenodo.24968225}
+  url       = {https://doi.org}
 }
 
 @software{yu2026padong_pypi,
