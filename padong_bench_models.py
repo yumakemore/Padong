@@ -331,12 +331,12 @@ def build_benchmark_models(
         d_model=d_model, num_layers=num_layers, num_heads=num_heads,
     )
     rope_tf, _, _ = find_matched_width(
-        lambda w: MatchedRoPETransformer(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers, nhead=nhead),
-        target_params=target, min_w=16, max_w=512, step=2 * nhead,
+        lambda w: MatchedRoPETransformer(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers, nhead=nhead, ffn_mult=1.5 if target < 30000 else 2.0),
+        target_params=target, min_w=8, max_w=512, step=2 * nhead,
     )
     conti_tf, _, _ = find_matched_width(
-        lambda w: MatchedContiFormer(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers, nhead=nhead),
-        target_params=target, min_w=16, max_w=512, step=2 * nhead,
+        lambda w: MatchedContiFormer(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers, nhead=nhead, ffn_mult=1.5 if target < 30000 else 2.0),
+        target_params=target, min_w=8, max_w=512, step=2 * nhead,
     )
     return {
         "Padong": padong,
