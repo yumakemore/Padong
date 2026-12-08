@@ -7,8 +7,8 @@
 
 **Padong** (from the Korean word for wave propagation and interference, *파동*) is a continuous-time sequence architecture built on [DAWIN](https://github.com/yumakemore/DAWIN) (`arXiv:2611.30025`). Each **Padong** layer fuses two closed-form continuous-time operators inside a Pre-Norm residual block:
 
-1. **Non-Local Damped Wave Interference (`PadongInterference`):** Computes pairwise phase-resonant interference modulated by the damper evolution operator \(\mathcal{D}_h(\Delta\tau_{ij}) = \exp(-(\gamma_h + i\omega_h)\Delta\tau_{ij})\) across elapsed timestamps \(\tau_i - \tau_j\).
-2. **Local Associative Wave Integration (`DAWINLinear`):** Propagates high-frequency quadrature states across irregular intervals \(\Delta t_i\) in \(O(\log L)\) parallel depth with uniform BIBO stability (\(\gamma_m > 0\)).
+1. **Non-Local Damped Wave Interference (`PadongInterference`):** Computes pairwise phase-resonant interference modulated by the damper evolution operator $\mathcal{D}_h(\Delta\tau_{ij}) = \exp(-(\gamma_h + i\omega_h)\Delta\tau_{ij})$ across elapsed timestamps $\tau_i - \tau_j$.
+2. **Local Associative Wave Integration (`DAWINLinear`):** Propagates high-frequency quadrature states across irregular intervals $\Delta t_i$ in $O(\log L)$ parallel depth with uniform BIBO stability ($\gamma_m > 0$).
 
 ## Quickstart
 
