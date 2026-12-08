@@ -107,10 +107,10 @@ Running the benchmark and export scripts populates `./results_padong` with:
 
 ### Benchmark Datasets, Comparators & Runners
 
-* `padong_bench_data.py`: Standardized data loaders, training-only normalization pipelines, and task metrics for synthetic controls (`damped_oscillator`, `dt_irrelevant`), irregularly subsampled MuJoCo dynamics (`HalfCheetah-v5`, `Hopper-v5`, `Reacher-v5`, `Walker2d-v5`), patient-disjoint `PhysioNet2012` clinical tasks, and agent-disjoint `ETH_UCY_JAAD` pedestrian trajectories (`--strict-real-data` provenance checks).
-* `padong_bench_models.py`: Parameter-matched comparator suite (`DAWIN-Transformer`, `TimeTransformer` with FP32 autocast stability guard, `Mamba`, `S5`) and automatic width matching ($\le 2\%$ parameter parity).
+* `padong_bench_data.py`: Standardized data loaders, training-only normalization pipelines, and task metrics for synthetic & long-horizon controls (`damped_oscillator`, `dt_irrelevant`, `long_horizon_wave_recall` at L=512), irregularly subsampled MuJoCo dynamics (`HalfCheetah-v5`, `Hopper-v5`, `Reacher-v5`, `Walker2d-v5`), patient-disjoint `PhysioNet2012` clinical tasks, and agent-disjoint `ETH_UCY_JAAD` pedestrian trajectories (`--strict-real-data` provenance checks).
+* `padong_bench_models.py`: Parameter-matched 8-model comparator & ablation suite (`Padong`, `Padong-Undamped`, `DAWIN-Transformer`, `Time-Transformer`, `RoPE-Transformer`, `ContiFormer`, `Mamba`, `S5`) and automatic width matching ($\le 2\%$ parameter parity).
 * `run_padong_benchmarks.py`: Main 10-seed (`101`–`110`) parameter-matched benchmark runner with `--precision bf16`, incremental resume (`--no-force`), RQ3 $\Delta t$-intervention diagnostics, and standalone RQ4 GPU profiling (`--profile-only`).
-* `run_all_padong_benchmarks.sh`: End-to-end shell script orchestrating the full 11-task 10-seed benchmark sweep, RQ4 GPU profiling, table compilation, and figure generation.
+* `run_all_padong_benchmarks.sh`: End-to-end shell script orchestrating the full 12-task 10-seed benchmark sweep, RQ4 GPU profiling, table compilation, and figure generation.
 * `export_padong_tables.py`: Compiles `master_benchmark_summary_<precision>.json` and `rq4_scaling_<precision>.json` into publication-ready LaTeX `booktabs` tables (`padong_tables_<precision>.tex`) with paired differences, 95% bootstrap CIs, and two-sided bootstrap $p$-values.
 * `plot_padong_figures.py`: Generates vector (`.pdf`) and raster (`.png`) publication figures (`figures/fig_padong_rq*.{pdf,png}`) for cross-model accuracy, RQ3 causal $\Delta t$-interventions, and RQ4 GPU scaling.
 
