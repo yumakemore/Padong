@@ -148,3 +148,8 @@ If you find Padong useful in your research, please cite the software archive and
 ## License
 
 This project is released under the [MIT License](https://github.com/yumakemore/Padong/blob/main/LICENSE).
+
+### Extended Comparators, Ablations & 12-Task Suite
+- **Parameter-Matched Comparators (`padong_comparators.py`):** `MatchedRoPETransformer` (discrete RoPE + $\Delta t$, testing Theorem 1), `MatchedContiFormer` (continuous-time kernel attention), alongside `DAWIN-Transformer`, `Time-Transformer`, `Mamba`, and `S5`.
+- **Internal Ablation (`build_undamped_padong_ablation`):** Evaluates `PadongModel` with Stage-1 damping disabled ($\gamma_h = 0$).
+- **12th Long-Horizon Benchmark (`long_horizon_wave_recall`, $L = 512$):** Tests non-local phase-interference recall across distant irregular timestamps.
