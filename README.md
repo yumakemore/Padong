@@ -43,6 +43,19 @@ For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A1
 
 ## Reproducing Benchmarks, Tables & Figures
 
+### Hardware & GPU Platform Requirements
+
+The 12-task benchmark suite and RQ4 scaling profiler allocate dense all-pairs $[B, H, L, L]$ interference and continuous-time kernel tensors up to $L = 512$ during training and $L = 16{,}384$ during profiling:
+
+| GPU Class | VRAM | Native `bf16` | Supported Scope | Recommended Precision Flag |
+| :--- | :--- | :--- | :--- | :--- |
+| **NVIDIA B200 / H100 / A100 (40GB, 80GB) / L40S** | 40–180 GB | Yes | **Full 12-task 10-seed sweep + RQ4 scaling ($L \le 16{,}384$)** | `--precision bf16` |
+| **NVIDIA L4 / RTX 4090 / RTX 3090** | 24 GB | Yes | All 12 training tasks (run RQ4 with reduced batch size at $L=16{,}384$) | `--precision bf16` |
+| **NVIDIA T4 / V100** | 16 GB | **No** | Short-horizon tasks ($L \le 32$: oscillators, MuJoCo, PhysioNet-12, ETH/UCY+JAAD); **will OOM on `long_horizon_wave_recall` ($L=512$) and large-batch RQ4** | `--precision fp32` (or `fp16`) |
+
+* **Recommended Cloud Setup:** A single **NVIDIA L40S (48 GB)** or **NVIDIA A100 (40 GB / 80 GB)** (available on Google Colab Pro/Pay-As-You-Go, Runpod, or Lambda) or **NVIDIA B200 (180 GB)** runs the entire 12-task benchmark suite and RQ4 scaling profile out of the box with `--precision bf16`.
+* **16 GB GPUs (T4):** T4 GPUs lack native hardware `bf16` and exceed their 15.6 GB VRAM limit when materializing full-batch all-pairs attention/interference graphs on `long_horizon_wave_recall` ($L=512$). If running on a T4, omit `long_horizon_wave_recall` and pass `--precision fp32` with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`.
+
 ### 1. Source Setup & Verification
 
 Clone the repository, install benchmark dependencies (including `gymnasium[mujoco]`), and unpack the bundled external datasets:
