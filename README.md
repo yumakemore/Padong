@@ -3,8 +3,10 @@
 **Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration**
 
 [![PyPI version](https://img.shields.io/pypi/v/padong.svg)](https://pypi.org/project/padong/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24968225.svg)](https://doi.org/10.5281/zenodo.24968225)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24968697.svg)](https://doi.org/10.5281/zenodo.24968697)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Verification CI](https://github.com/yumakemore/Padong/actions/workflows/ci.yml/badge.svg)](https://github.com/yumakemore/Padong/actions/workflows/ci.yml)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb)
 
 **Padong** (from the Korean word for wave propagation and interference, *파동*) is a continuous-time sequence architecture built on [DAWIN](https://github.com/yumakemore/DAWIN) (`arXiv:2611.30025`). Each **Padong** layer fuses two closed-form continuous-time operators inside a Pre-Norm residual block:
 
@@ -90,7 +92,7 @@ pip install padong
 To reproduce the full 11-task benchmark suite, LaTeX tables, and figures from source:
 
 ```bash
-git clone https://github.com
+git clone https://github.com/yumakemore/Padong.git
 cd Padong
 pip install -r requirements.txt
 tar -xzf data/dawin_external_data.tar.gz
@@ -109,7 +111,7 @@ python3 verify_padong_harness.py
 
 ## Interactive Execution (Google Colab)
 
-For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A100`, `L4`, or `T4`), open [`Padong_Quickstart.ipynb`](https://google.com) directly in Google Colab via the badge at the top of this page.
+For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A100`, `L4`, or `T4`), open [`Padong_Quickstart.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb) directly in Google Colab via the badge at the top of this page.
 
 ## Reproducing Benchmarks, Tables & Figures
 
@@ -163,8 +165,8 @@ If you find Padong useful in your research, please cite the software archive and
   year      = {2026},
   version   = {0.1.1},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24968225},
-  url       = {https://doi.org}
+  doi       = {10.5281/zenodo.24968697},
+  url       = {https://doi.org/10.5281/zenodo.24968697}
 }
 
 @software{yu2026padong_pypi,
@@ -173,7 +175,7 @@ If you find Padong useful in your research, please cite the software archive and
   year      = {2026},
   publisher = {Python Package Index (PyPI)},
   version   = {0.1.1},
-  url       = {https://pypi.org}
+  url       = {https://pypi.org/project/padong/}
 }
 ```
 
