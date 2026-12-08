@@ -242,10 +242,9 @@ def _build_long_horizon_wave_recall(batch_size: int = 32, seq_len: int = 512) ->
 
 def get_benchmark_bundle(
     task_name: str, data_root: Optional[str] = None, strict_real_data: bool = False, batch_size: int = 64
-
+) -> DatasetBundle:
     if task == "long_horizon_wave_recall":
         return _build_long_horizon_wave_recall(batch_size=batch_size)
-) -> DatasetBundle:
     if task_name == "damped_oscillator":
         return _load_damped_oscillator(irrelevant=False, batch_size=batch_size)
     if task_name == "dt_irrelevant":
