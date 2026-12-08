@@ -3,6 +3,7 @@
 **Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration**
 
 [![PyPI version](https://img.shields.io/pypi/v/padong.svg)](https://pypi.org/project/padong/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24968225.svg)](https://doi.org/10.5281/zenodo.24968225)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 **Padong** (from the Korean word for wave propagation and interference, *파동*) is a continuous-time sequence architecture built on [DAWIN](https://github.com/yumakemore/DAWIN) (`arXiv:2611.30025`). Each **Padong** layer fuses two closed-form continuous-time operators inside a Pre-Norm residual block:
