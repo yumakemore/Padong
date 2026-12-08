@@ -39,7 +39,7 @@ loss.backward()
 
 ## Interactive Execution (Google Colab)
 
-For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A100`, `L4`, or `T4`), open [`Padong_Quickstart.ipynb`](https://google.com) directly in Google Colab (`pip install padong`) to verify $\Delta t$-shuffling causality and plot out-of-range horizon extrapolation, or launch [`Padong_10seed.ipynb`](https://google.com) for the full 12-task, 10-seed reproducibility suite with automatic Google Drive checkpointing.
+For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A100`, `L4`, or `T4`), open [`Padong_Quickstart.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb) directly in Google Colab (`pip install padong`) to verify $\Delta t$-shuffling causality and plot out-of-range horizon extrapolation, or launch [`Padong_10seed.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_10seed.ipynb) for the full 12-task, 10-seed reproducibility suite with automatic Google Drive checkpointing.
 
 ## Reproducing Benchmarks, Tables & Figures
 
@@ -118,8 +118,8 @@ Running the benchmark and export scripts populates `./results_padong` with:
 
 * `verify_padong_theory.py`: Validates strict continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), and **Theorem 3** (Uniform BIBO Stability under $\|\mathbf{x}_i\| = 10^6$).
 * `verify_padong_harness.py`: Validates parameter parity ($\le 2\%$), BF16 autocast stability across comparators, gradient flow, and the end-to-end benchmark/export pipeline.
-* [`Padong_Quickstart.ipynb`](https://google.com): Lightweight 30-second Google Colab quickstart demo (`pip install padong`) verifying $\Delta t$-shuffling causality and out-of-range horizon extrapolation.
-* [`Padong_10seed.ipynb`](https://google.com): End-to-end Google Colab notebook reproducing all 12-task, 10-seed (`101`–`110`) benchmarks, RQ3 $\Delta t$-interventions, RQ4 GPU scaling, and LaTeX/figure exports with Google Drive checkpointing.
+* [`Padong_Quickstart.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb): Lightweight 30-second Google Colab quickstart demo (`pip install padong`) verifying $\Delta t$-shuffling causality and out-of-range horizon extrapolation.
+* [`Padong_10seed.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_10seed.ipynb): End-to-end Google Colab notebook reproducing all 12-task, 10-seed (`101`–`110`) benchmarks, RQ3 $\Delta t$-interventions, RQ4 GPU scaling, and LaTeX/figure exports with Google Drive checkpointing.
 
 ## Citation
 
