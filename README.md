@@ -2,11 +2,11 @@
 
 **Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration**
 
-[![PyPI version](https://fury.io)](https://pypi.org/project/padong/)
-[![DOI](https://zenodo.org)](https://doi.org)
-[![License: MIT](https://shields.io)](LICENSE)
-[![Verification CI](https://github.com)](https://github.com)
-[![Open In Colab](https://google.com)](https://google.com)
+[![PyPI version](https://badge.fury.io/py/padong.svg)](https://pypi.org/project/padong/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24968697.svg)](https://doi.org/10.5281/zenodo.24968697)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Verification CI](https://github.com/yumakemore/Padong/actions/workflows/ci.yml/badge.svg)](https://github.com/yumakemore/Padong/actions/workflows/ci.yml)
+[![Open In Colab](https://https://google.com)](https://https://google.com)](https://google.com)
 
 **Padong** (from the Korean word for wave propagation and interference, *파동*) is a continuous-time sequence architecture built on [DAWIN](https://github.com/yumakemore/DAWIN) (`arXiv:2611.30025`). Each **Padong** layer fuses two closed-form continuous-time operators inside a Pre-Norm residual block:
 
@@ -38,7 +38,7 @@ loss.backward()
 
 ## Interactive Execution (Google Colab)
 
-For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A100`, `L4`, or `T4`), open [`Padong_Quickstart.ipynb`](https://google.com) directly in Google Colab (`pip install padong`) to verify $\Delta t$-shuffling causality and plot out-of-range horizon extrapolation.
+For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A100`, `L4`, or `T4`), open [`Padong_Quickstart.ipynb`](https://https://google.com) directly in Google Colab (`pip install padong`) to verify $\Delta t$-shuffling causality and plot out-of-range horizon extrapolation.
 
 ## Reproducing Benchmarks, Tables & Figures
 
@@ -106,8 +106,8 @@ If you find Padong useful in your research, please cite the software archive and
   year      = {2026},
   version   = {0.1.1},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24968225},
-  url       = {https://doi.org}
+  doi       = {10.5281/zenodo.24968697},
+  url       = {https://doi.org/10.5281/zenodo.24968697}
 }
 
 @software{yu2026padong_pypi,
