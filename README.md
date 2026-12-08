@@ -39,7 +39,7 @@ loss.backward()
 
 ## Interactive Execution (Google Colab)
 
-For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A100`, `L4`, or `T4`), open [`Padong_Quickstart.ipynb`](https://https://google.com) directly in Google Colab (`pip install padong`) to verify $\Delta t$-shuffling causality and plot out-of-range horizon extrapolation.
+For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A100`, `L4`, or `T4`), open [`Padong_Quickstart.ipynb`](https://google.com) directly in Google Colab (`pip install padong`) to verify $\Delta t$-shuffling causality and plot out-of-range horizon extrapolation.
 
 ## Reproducing Benchmarks, Tables & Figures
 
@@ -63,7 +63,7 @@ python3 verify_padong_harness.py
 
 Following our NVIDIA B200 experimental protocol, mixed-precision runs default to `--precision bf16` with matrix-multiplication TF32 disabled (`torch.backends.cuda.matmul.allow_tf32 = False`), cuDNN TF32 enabled (`torch.backends.cudnn.allow_tf32 = True`), and FP32 accumulation retained inside the associative scan recurrence and `PadongInterference` phase-evolution kernels.
 
-### 2. Full 11-Task 10-Seed Benchmark Sweep
+### 2. Full 12-Task 10-Seed Benchmark Sweep
 
 All benchmark, profiling, and export commands save outputs to `./results_padong` by default (override with `--results-dir <PATH>`):
 
@@ -74,7 +74,7 @@ bash run_all_padong_benchmarks.sh
 Or invoke individual dataset groups directly:
 
 ```bash
-python3 run_padong_benchmarks.py --tasks damped_oscillator dt_irrelevant HalfCheetah-v5 Hopper-v5 Reacher-v5 Walker2d-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
+python3 run_padong_benchmarks.py --tasks damped_oscillator dt_irrelevant long_horizon_wave_recall HalfCheetah-v5 Hopper-v5 Reacher-v5 Walker2d-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
 python3 run_padong_benchmarks.py --tasks PhysioNet2012-mortality PhysioNet2012-imputation PhysioNet2012-dense --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
 python3 run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
 ```
@@ -118,7 +118,7 @@ Running the benchmark and export scripts populates `./results_padong` with:
 
 * `verify_padong_theory.py`: Validates strict continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), and **Theorem 3** (Uniform BIBO Stability under $\|\mathbf{x}_i\| = 10^6$).
 * `verify_padong_harness.py`: Validates parameter parity ($\le 2\%$), BF16 autocast stability across comparators, gradient flow, and the end-to-end benchmark/export pipeline.
-* [`Padong_Quickstart.ipynb`](https://github.com): Lightweight 30-second Google Colab quickstart demo (`pip install padong`) verifying $\Delta t$-shuffling causality and out-of-range horizon extrapolation.
+* [`Padong_Quickstart.ipynb`](https://google.com): Lightweight 30-second Google Colab quickstart demo (`pip install padong`) verifying $\Delta t$-shuffling causality and out-of-range horizon extrapolation.
 
 ## Citation
 
@@ -148,8 +148,3 @@ If you find Padong useful in your research, please cite the software archive and
 ## License
 
 This project is released under the [MIT License](https://github.com/yumakemore/Padong/blob/main/LICENSE).
-
-### Extended Comparators, Ablations & 12-Task Suite
-- **Parameter-Matched Comparators (`padong_comparators.py`):** `MatchedRoPETransformer` (discrete RoPE + $\Delta t$, testing Theorem 1), `MatchedContiFormer` (continuous-time kernel attention), alongside `DAWIN-Transformer`, `Time-Transformer`, `Mamba`, and `S5`.
-- **Internal Ablation (`build_undamped_padong_ablation`):** Evaluates `PadongModel` with Stage-1 damping disabled ($\gamma_h = 0$).
-- **12th Long-Horizon Benchmark (`long_horizon_wave_recall`, $L = 512$):** Tests non-local phase-interference recall across distant irregular timestamps.
