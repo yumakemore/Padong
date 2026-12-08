@@ -1,12 +1,12 @@
 cff-version: 1.2.0
+message: "If you use Padong in your research, please cite this software."
 title: "Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration"
-message: "If you use Padong in your research, please cite this software and preprint."
-type: software
+version: "0.1.1"
+doi: "10.5281/zenodo.24968225"
+date-released: "2026-12-08"
+license: "MIT"
+repository-code: "https://github.com/yumakemore/Padong"
 authors:
   - family-names: "Yu"
     given-names: "Byunggu"
     affiliation: "University of the District of Columbia"
-repository-code: "https://github.com/yumakemore/Padong"
-license: MIT
-version: "0.1.1"
-date-released: "2026-12-08"

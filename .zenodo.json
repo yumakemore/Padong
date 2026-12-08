@@ -1,19 +1,26 @@
 {
   "title": "Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration",
+  "version": "0.1.1",
   "upload_type": "software",
-  "description": "PyTorch and Triton implementation of Padong, a continuous-time sequence architecture fusing non-local damped wave interference and value transport with O(log L) associative wave integration.",
+  "license": "MIT",
   "creators": [
     {
       "name": "Yu, Byunggu",
       "affiliation": "University of the District of Columbia"
     }
   ],
-  "license": "MIT",
   "keywords": [
     "continuous-time neural networks",
+    "damped wave interference",
     "irregular time series",
-    "wave interference",
-    "state space models",
+    "associative scan",
     "pytorch"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/yumakemore/Padong",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
   ]
 }

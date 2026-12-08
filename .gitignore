@@ -5,3 +5,6 @@ build/
 dist/
 .DS_Store
 results_padong/
+Padong_paper/
+data/physionet2012/
+data/*.npz

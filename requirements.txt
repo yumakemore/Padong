@@ -1,0 +1,9 @@
+padong>=0.1.1
+dawin>=1.0.8
+torch>=2.2.0
+triton>=2.2.0; platform_system == "Linux"
+numpy>=1.24.0
+scipy>=1.10.0
+matplotlib>=3.7.0
+gymnasium[mujoco]>=0.29.0
+

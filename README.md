@@ -39,3 +39,42 @@ python3 verify_padong_theory.py
 ```
 
 Verifies strict continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $`\gamma_h \to 0^+`$ on a uniform grid $`\tau_i = i`$), and **Theorem 3** (Uniform BIBO Stability under $`\|\mathbf{x}_i\| = 10^6`$).
+
+## Interactive Colab Quickstart
+
+Open [`Padong_Quickstart.ipynb`](Padong_Quickstart.ipynb) in Google Colab (`pip install padong`) to verify $\Delta t$-shuffling causality and plot out-of-range horizon extrapolation.
+
+## Reproducing Benchmarks, Tables & Figures
+
+Install full benchmark dependencies (including `gymnasium[mujoco]`):
+
+```bash
+pip install -r requirements.txt
+```
+
+Validate parameter parity ($\le 2\%$), continuous-time causality, BIBO outlier stability, and BF16 autocast stability:
+
+```bash
+python3 verify_padong_harness.py
+```
+
+Execute the full 11-task, 10-seed (`101`–`110`) BF16 benchmark sweep, RQ3 $\Delta t$-interventions, RQ4 GPU scaling profile, and automatic LaTeX/figure export:
+
+```bash
+bash run_all_padong_benchmarks.sh
+```
+
+Outputs are saved to `results_padong/` (`master_benchmark_summary_bf16.json`, `rq4_scaling_bf16.json`, `padong_tables_bf16.tex`, and `figures/fig_padong_rq*.{pdf,png}`).
+
+## Citation
+
+```bibtex
+@software{yu2026padong,
+  author  = {Yu, Byunggu},
+  title   = {Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration},
+  year    = {2026},
+  version = {0.1.1},
+  doi     = {10.5281/zenodo.24968225},
+  url     = {https://github.com/yumakemore/Padong}
+}
+```
