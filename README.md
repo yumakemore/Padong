@@ -3,7 +3,7 @@
 **Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration**
 
 [![PyPI version](https://img.shields.io/pypi/v/padong.svg)](https://pypi.org/project/padong/)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24968697.svg)](https://doi.org/10.5281/zenodo.24968697)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24968225.svg)](https://doi.org/10.5281/zenodo.24968225)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Verification CI](https://github.com/yumakemore/Padong/actions/workflows/ci.yml/badge.svg)](https://github.com/yumakemore/Padong/actions/workflows/ci.yml)
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb)
@@ -165,8 +165,8 @@ If you find Padong useful in your research, please cite the software archive and
   year      = {2026},
   version   = {0.1.1},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24968697},
-  url       = {https://doi.org/10.5281/zenodo.24968697}
+  doi       = {10.5281/zenodo.24968225},
+  url       = {https://doi.org/10.5281/zenodo.24968225}
 }
 
 @software{yu2026padong_pypi,
