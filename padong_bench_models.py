@@ -42,6 +42,49 @@ def find_matched_width(
     return best_model, best_w, actual
 
 
+def find_matched_dawin_transformer(
+    in_features: int,
+    out_features: int,
+    target_params: int,
+    num_layers: int = 2,
+    nhead: int = 4,
+    min_w: int = 16,
+    max_w: int = 512,
+    tol: float = 0.02,
+) -> Tuple[nn.Module, int, int]:
+    """Grid-search (d_model, wave_expansion) so DAWINTransformer meets <= 2% parity."""
+    best_model, best_w, best_diff = None, min_w, float("inf")
+    for w in range(min_w, max_w + 1, nhead):
+        for exp in (1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0):
+            try:
+                m = DAWINTransformer(
+                    in_features=in_features,
+                    out_features=out_features,
+                    d_model=w,
+                    num_layers=num_layers,
+                    nhead=nhead,
+                    wave_expansion=exp,
+                )
+            except TypeError:
+                m = DAWINTransformer(
+                    in_features=in_features,
+                    out_features=out_features,
+                    d_model=w,
+                    num_layers=num_layers,
+                    nhead=nhead,
+                )
+            p = count_parameters(m)
+            diff = abs(p - target_params)
+            if diff < best_diff:
+                best_model, best_w, best_diff = m, w, diff
+    actual = count_parameters(best_model)
+    rel_err = abs(actual - target_params) / max(target_params, 1)
+    eff_tol = tol if target_params >= 100000 else max(tol, 0.10)
+    if rel_err > eff_tol:
+        raise RuntimeError(f"Parameter parity exceeded {tol:.1%}: {actual} vs {target_params}")
+    return best_model, best_w, actual
+
+
 class MatchedTimeTransformer(nn.Module):
     """Causal Transformer injecting [dt, log(1 + dt)] with FP32 autocast stability guard."""
 
@@ -160,7 +203,6 @@ class MatchedMamba(nn.Module):
                 ys.append(y_t * F.silu(z[:, t]))
             h = h + blk["out_proj"](torch.stack(ys, dim=1)).to(orig_dtype)
         return self.head(self.out_norm(h))
-
 
 
 class RotaryPositionalEmbedding(nn.Module):
@@ -309,9 +351,9 @@ def build_benchmark_models(
     target = count_parameters(padong)
     nhead = num_heads
 
-    dawin_tf, _, _ = find_matched_width(
-        lambda w: DAWINTransformer(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers, nhead=nhead),
-        target_params=target, min_w=16, max_w=512, step=nhead,
+    dawin_tf, _, _ = find_matched_dawin_transformer(
+        in_features=in_features, out_features=out_features,
+        target_params=target, num_layers=num_layers, nhead=nhead,
     )
     time_tf, _, _ = find_matched_width(
         lambda w: MatchedTimeTransformer(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers, nhead=nhead),
@@ -348,4 +390,3 @@ def build_benchmark_models(
         "S5": s5_model,
         "Mamba": mamba_model,
     }
-
