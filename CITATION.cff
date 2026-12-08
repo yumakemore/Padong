@@ -6,10 +6,7 @@ authors:
   - family-names: "Yu"
     given-names: "Byunggu"
     affiliation: "University of the District of Columbia"
-  - family-names: "Kim"
-    given-names: "Justin"
-    affiliation: "University of the District of Columbia"
-repository-code: "https://github.com"
+repository-code: "https://github.com/yumakemore/Padong"
 license: MIT
-version: "0.1.0"
+version: "0.1.1"
 date-released: "2026-12-08"
