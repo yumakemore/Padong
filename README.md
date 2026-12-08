@@ -95,6 +95,30 @@ Running the benchmark and export scripts populates `./results_padong` with:
 * `padong_tables_<precision>.tex`: Ready-to-include LaTeX `booktabs` tables (`\begin{table*}`).
 * `figures/fig_padong_rq*.{pdf,png}`: Publication-ready accuracy comparison, timing-intervention, and GPU scaling figures.
 
+## Repository Structure
+
+### Core Architecture & PyPI Package (`padong/`)
+
+* `padong/` (`__init__.py`, `interference.py`, `layer.py`, `models.py`): Installable PyPI package (`pip install padong`) exposing `PadongInterference`, `PadongLayer`, and `PadongModel` alongside `DAWINLinear` integration and closed-form spatiotemporal Laplacian regularization (`laplacian_penalty()`).
+* `padong_interference.py`: Non-local damped wave interference operator (`PadongInterference`) projecting events into complex wave states via `DAWINLinear`, computing causal pairwise phase-resonant interference modulated by $D_h(\Delta\tau_{ij}) = \exp(-(\gamma_h + i\omega_h)\Delta\tau_{ij})$, and transporting attended values in closed form.
+* `padong_layer.py`: Pre-Norm residual `PadongLayer` fusing non-local `PadongInterference` with local $O(\log L)$ associative wave integration (`DAWINLinear`) across irregular intervals $\Delta t_i$.
+* `padong_models.py`: Full sequence modeling backbone (`PadongModel`) stacking `PadongLayer` blocks with task-specific input/readout projections and aggregate Laplacian curvature penalties.
+
+### Benchmark Datasets, Comparators & Runners
+
+* `padong_bench_data.py`: Standardized data loaders, training-only normalization pipelines, and task metrics for synthetic controls (`damped_oscillator`, `dt_irrelevant`), irregularly subsampled MuJoCo dynamics (`HalfCheetah-v5`, `Hopper-v5`, `Reacher-v5`, `Walker2d-v5`), patient-disjoint `PhysioNet2012` clinical tasks, and agent-disjoint `ETH_UCY_JAAD` pedestrian trajectories (`--strict-real-data` provenance checks).
+* `padong_bench_models.py`: Parameter-matched comparator suite (`DAWIN-Transformer`, `TimeTransformer` with FP32 autocast stability guard, `Mamba`, `S5`) and automatic width matching ($\le 2\%$ parameter parity).
+* `run_padong_benchmarks.py`: Main 10-seed (`101`–`110`) parameter-matched benchmark runner with `--precision bf16`, incremental resume (`--no-force`), RQ3 $\Delta t$-intervention diagnostics, and standalone RQ4 GPU profiling (`--profile-only`).
+* `run_all_padong_benchmarks.sh`: End-to-end shell script orchestrating the full 11-task 10-seed benchmark sweep, RQ4 GPU profiling, table compilation, and figure generation.
+* `export_padong_tables.py`: Compiles `master_benchmark_summary_<precision>.json` and `rq4_scaling_<precision>.json` into publication-ready LaTeX `booktabs` tables (`padong_tables_<precision>.tex`) with paired differences, 95% bootstrap CIs, and two-sided bootstrap $p$-values.
+* `plot_padong_figures.py`: Generates vector (`.pdf`) and raster (`.png`) publication figures (`figures/fig_padong_rq*.{pdf,png}`) for cross-model accuracy, RQ3 causal $\Delta t$-interventions, and RQ4 GPU scaling.
+
+### Verification Suites & Interactive Notebooks
+
+* `verify_padong_theory.py`: Validates strict continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), and **Theorem 3** (Uniform BIBO Stability under $\|\mathbf{x}_i\| = 10^6$).
+* `verify_padong_harness.py`: Validates parameter parity ($\le 2\%$), BF16 autocast stability across comparators, gradient flow, and the end-to-end benchmark/export pipeline.
+* [`Padong_Quickstart.ipynb`](https://github.com): Lightweight 30-second Google Colab quickstart demo (`pip install padong`) verifying $\Delta t$-shuffling causality and out-of-range horizon extrapolation.
+
 ## Citation
 
 If you find Padong useful in your research, please cite the software archive and PyPI distribution:
