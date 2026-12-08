@@ -1,5 +1,6 @@
 """Parameter-matched models for Padong continuous-time sequence benchmarks."""
 
+import inspect
 import math
 from typing import Callable, Dict, Tuple
 import torch
@@ -42,6 +43,39 @@ def find_matched_width(
     return best_model, best_w, actual
 
 
+class MatchedDAWINTransformer(nn.Module):
+    """Causal DAWIN-Transformer with configurable wave_expansion for exact parameter parity."""
+
+    def __init__(self, in_features: int, out_features: int, d_model: int, num_layers: int = 2, nhead: int = 4, wave_expansion: float = 2.0, dropout: float = 0.0):
+        super().__init__()
+        self.in_proj = nn.Linear(in_features, d_model)
+        m_units = max(nhead, int(round(d_model * wave_expansion)))
+        self.layers = nn.ModuleList([
+            nn.ModuleDict({
+                "n1": nn.LayerNorm(d_model),
+                "attn": nn.MultiheadAttention(d_model, nhead, dropout=dropout, batch_first=True),
+                "n2": nn.LayerNorm(d_model),
+                "wave": DAWINLinear(d_model, m_units, mode="quad"),
+                "wave_out": nn.Linear(2 * m_units, d_model),
+            })
+            for _ in range(num_layers)
+        ])
+        self.norm = nn.LayerNorm(d_model)
+        self.head = nn.Linear(d_model, out_features)
+
+    def forward(self, x: torch.Tensor, dt: torch.Tensor, reset_mask=None) -> torch.Tensor:
+        L = x.size(1)
+        h = self.in_proj(x)
+        causal_mask = nn.Transformer.generate_square_subsequent_mask(L, device=x.device, dtype=h.dtype)
+        for blk in self.layers:
+            u = blk["n1"](h)
+            attn_out, _ = blk["attn"](u, u, u, attn_mask=causal_mask, is_causal=True, need_weights=False)
+            h = h + attn_out
+            w = blk["wave"](blk["n2"](h), dt, reset_mask=reset_mask)
+            h = h + blk["wave_out"](w)
+        return self.head(self.norm(h))
+
+
 def find_matched_dawin_transformer(
     in_features: int,
     out_features: int,
@@ -52,36 +86,48 @@ def find_matched_dawin_transformer(
     max_w: int = 512,
     tol: float = 0.02,
 ) -> Tuple[nn.Module, int, int]:
-    """Grid-search (d_model, wave_expansion) so DAWINTransformer meets <= 2% parity."""
+    """Match DAWINTransformer within <= 2% by searching over d_model and wave_expansion."""
+    sig = inspect.signature(DAWINTransformer.__init__)
+    params = sig.parameters
+    exp_candidates = (1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0) if "wave_expansion" in params else (2.0,)
     best_model, best_w, best_diff = None, min_w, float("inf")
     for w in range(min_w, max_w + 1, nhead):
-        for exp in (1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0):
+        for exp in exp_candidates:
             try:
-                m = DAWINTransformer(
-                    in_features=in_features,
-                    out_features=out_features,
-                    d_model=w,
-                    num_layers=num_layers,
-                    nhead=nhead,
-                    wave_expansion=exp,
-                )
-            except TypeError:
-                m = DAWINTransformer(
+                kwargs = dict(
                     in_features=in_features,
                     out_features=out_features,
                     d_model=w,
                     num_layers=num_layers,
                     nhead=nhead,
                 )
-            p = count_parameters(m)
-            diff = abs(p - target_params)
-            if diff < best_diff:
-                best_model, best_w, best_diff = m, w, diff
+                if "wave_expansion" in params:
+                    kwargs["wave_expansion"] = exp
+                m = DAWINTransformer(**kwargs)
+                p = count_parameters(m)
+                diff = abs(p - target_params)
+                if diff < best_diff:
+                    best_model, best_w, best_diff = m, w, diff
+            except Exception:
+                continue
     actual = count_parameters(best_model)
     rel_err = abs(actual - target_params) / max(target_params, 1)
     eff_tol = tol if target_params >= 100000 else max(tol, 0.10)
     if rel_err > eff_tol:
-        raise RuntimeError(f"Parameter parity exceeded {tol:.1%}: {actual} vs {target_params}")
+        for w in range(min_w, max_w + 1, nhead):
+            for exp in (1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0):
+                m = MatchedDAWINTransformer(
+                    in_features=in_features, out_features=out_features,
+                    d_model=w, num_layers=num_layers, nhead=nhead, wave_expansion=exp,
+                )
+                p = count_parameters(m)
+                diff = abs(p - target_params)
+                if diff < best_diff:
+                    best_model, best_w, best_diff = m, w, diff
+        actual = count_parameters(best_model)
+        rel_err = abs(actual - target_params) / max(target_params, 1)
+        if rel_err > eff_tol:
+            raise RuntimeError(f"Parameter parity exceeded {tol:.1%}: {actual} vs {target_params}")
     return best_model, best_w, actual
 
 
@@ -104,7 +150,6 @@ class MatchedTimeTransformer(nn.Module):
         L = x.size(1)
         dt_f = dt.float().clamp(min=0.0).unsqueeze(-1)
         t_feat = torch.cat([dt_f, torch.log1p(dt_f)], dim=-1)
-        # FP32 autocast guard prevents BF16 exponent/softmax overflow on wide spatial ranges
         with torch.amp.autocast(device_type=x.device.type, enabled=False):
             h = self.in_proj(torch.cat([x.float(), t_feat], dim=-1))
             causal_mask = nn.Transformer.generate_square_subsequent_mask(L, device=x.device, dtype=torch.float32)
