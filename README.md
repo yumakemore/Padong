@@ -130,7 +130,7 @@ If you find Padong useful in your research, please cite the software archive and
   author    = {Yu, Byunggu},
   title     = {Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration},
   year      = {2026},
-  version   = {0.1.1},
+  version   = {0.1.2},
   publisher = {Zenodo},
   doi       = {10.5281/zenodo.24968225},
   url       = {https://doi.org/10.5281/zenodo.24968225}
@@ -141,7 +141,7 @@ If you find Padong useful in your research, please cite the software archive and
   title     = {padong: PyPI Distribution of Continuous-Time Sequence Modeling via Damped Wave Interference},
   year      = {2026},
   publisher = {Python Package Index (PyPI)},
-  version   = {0.1.1},
+  version   = {0.1.2},
   url       = {https://pypi.org/project/padong/}
 }
 ```
