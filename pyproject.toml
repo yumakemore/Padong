@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "padong"
+version = "0.1.0"
+description = "Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [
+  {name = "Byunggu Yu", email = "byu@udc.edu"},
+  {name = "Justin Kim"}
+]
+dependencies = [
+  "torch>=2.1.0",
+  "dawin>=1.0.8"
+]
+
+[project.urls]
+Homepage = "https://github.com"
+Repository = "https://github.com"
+
+[tool.setuptools]
+py-modules = ["padong_interference", "padong_layer", "padong_models"]
+packages = ["padong"]
