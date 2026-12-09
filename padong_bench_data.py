@@ -207,11 +207,11 @@ def _load_external_npz(task_name: str, data_root: Optional[str], strict_real_dat
 def _build_long_horizon_wave_recall(batch_size: int = 32, seq_len: int = 512) -> DatasetBundle:
     """12th Benchmark Task: Long-horizon (L=512) irregular phase-interference recall."""
     g = torch.Generator().manual_seed(20260512)
-    N = 640
+    N = 1200
     dt = torch.rand(N, seq_len, generator=g) * 0.4 + 0.05
     dt[:, 0] = 0.0
     tau = torch.cumsum(dt, dim=1)
-    x = torch.randn(N, seq_len, 4, generator=g) * 0.1
+    x = torch.randn(N, seq_len, 4, generator=g) * 0.05
     cue = torch.randint(8, 32, (N,), generator=g)
     phi = torch.rand(N, generator=g) * 2.0 * math.pi
     for i in range(N):
@@ -220,23 +220,21 @@ def _build_long_horizon_wave_recall(batch_size: int = 32, seq_len: int = 512) ->
         x[i, c, 1] = torch.sin(phi[i])
         x[i, c, 2] = 1.0
     dtau = (tau - tau[torch.arange(N), cue].unsqueeze(1)).clamp_min(0.0)
-    y = (torch.exp(-0.02 * dtau) * torch.cos(1.5 * dtau + phi.unsqueeze(1))).unsqueeze(-1)
-    # Mask loss to final 32 steps so model must recall early cue across L=512 irregular steps
+    y = (torch.exp(-0.002 * dtau) * torch.cos(1.5 * dtau + phi.unsqueeze(1))).unsqueeze(-1)
     mask = torch.zeros_like(y)
     mask[:, -32:, :] = 1.0
-    from torch.utils.data import DataLoader, TensorDataset
-    tr_ds = TensorDataset(x[:448], dt[:448], y[:448], mask[:448])
+    tr_ds = TensorDataset(x[:800], dt[:800], y[:800], mask[:800])
     return DatasetBundle(
         name="long_horizon_wave_recall",
         in_features=4,
         out_features=1,
         task_type="regression",
-        metric_name="Masked_MSE",
+        metric_name="NRMSE",
         higher_is_better=False,
         train_loader=DataLoader(tr_ds, batch_size=batch_size, shuffle=True),
-        val_tensors={"x": x[448:544], "dt": dt[448:544], "y": y[448:544], "mask": mask[448:544]},
-        test_tensors={"x": x[544:], "dt": dt[544:], "y": y[544:], "mask": mask[544:]},
-        meta={"data_source": "analytic_long_horizon_wave_recall_L512", "seq_len": seq_len},
+        val_tensors={"x": x[800:1000], "dt": dt[800:1000], "y": y[800:1000], "mask": mask[800:1000]},
+        test_tensors={"x": x[1000:], "dt": dt[1000:], "y": y[1000:], "mask": mask[1000:]},
+        meta={"data_source": "analytic_long_horizon_wave_recall_L512", "seq_len": str(seq_len)},
     )
 
 
@@ -269,6 +267,11 @@ def compute_task_metric(bundle: DatasetBundle, pred: torch.Tensor, target: torch
         return float(((p - y).pow(2) * m).sum().item() / max(m.sum().item(), 1.0))
     if bundle.metric_name == "ADE":
         return float(torch.linalg.norm(p - y, dim=-1).mean().item())
+    if mask is not None and (mask > 0.5).any():
+        valid = mask > 0.5
+        rmse = torch.sqrt((p[valid] - y[valid]).pow(2).mean()).item()
+        std = max(y[valid].std().item(), 1e-6)
+        return float(rmse / std)
     rmse = torch.sqrt((p - y).pow(2).mean()).item()
     std = max(y.std().item(), 1e-6)
     return float(rmse / std)
