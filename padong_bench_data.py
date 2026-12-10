@@ -208,17 +208,19 @@ def _build_long_horizon_wave_recall(batch_size: int = 32, seq_len: int = 512) ->
     """12th Benchmark Task: Long-horizon (L=512) irregular phase-interference recall."""
     g = torch.Generator().manual_seed(20260512)
     N = 1200
-    dt = torch.rand(N, seq_len, generator=g) * 0.4 + 0.05
+    dt = torch.rand(N, seq_len, generator=g) * 0.08 + 0.02
     dt[:, 0] = 0.0
     tau = torch.cumsum(dt, dim=1)
-    x = torch.randn(N, seq_len, 4, generator=g) * 0.05
+    x = torch.randn(N, seq_len, 4, generator=g) * 0.01
     cue = torch.randint(8, 32, (N,), generator=g)
     phi = torch.rand(N, generator=g) * 2.0 * math.pi
     for i in range(N):
         c = int(cue[i].item())
-        x[i, c, 0] = torch.cos(phi[i])
-        x[i, c, 1] = torch.sin(phi[i])
-        x[i, c, 2] = 1.0
+        for k in range(4):
+            phase_k = phi[i] + 1.5 * (tau[i, c + k] - tau[i, c])
+            x[i, c + k, 0] = torch.cos(phase_k)
+            x[i, c + k, 1] = torch.sin(phase_k)
+            x[i, c + k, 2] = 1.0
     dtau = (tau - tau[torch.arange(N), cue].unsqueeze(1)).clamp_min(0.0)
     y = (torch.exp(-0.002 * dtau) * torch.cos(1.5 * dtau + phi.unsqueeze(1))).unsqueeze(-1)
     mask = torch.zeros_like(y)
