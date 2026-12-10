@@ -32,7 +32,7 @@ class PadongInterference(nn.Module):
         self.k_wave = DAWINLinear(d_model, d_model, mode="quad", **kw)
         self.v_wave = DAWINLinear(d_model, d_model, mode="quad", **kw)
 
-        self.raw_gamma = nn.Parameter(torch.linspace(-3.0, 0.0, num_heads))
+        self.raw_gamma = nn.Parameter(torch.linspace(-6.0, 0.5, num_heads))
         self.omega = nn.Parameter(torch.linspace(0.1, omega_init_max, num_heads))
         self.out_proj = nn.Linear(d_model, d_model)
         self.attn_dropout = nn.Dropout(dropout)
