@@ -200,7 +200,7 @@ def main() -> None:
             continue
 
         bundle = get_benchmark_bundle(task, data_root=args.data_root, strict_real_data=args.strict_real_data)
-        per_model: Dict[str, List[Dict[str, float]]] = {m: [] for m in ["Padong", "Padong-Undamped", "DAWIN-Transformer", "Time-Transformer", "RoPE-Transformer", "ContiFormer", "S5", "Mamba"]}
+        per_model: Dict[str, List[Dict[str, float]]] = {m: [] for m in ["Padong", "Padong-Linear", "Padong-Undamped", "DAWIN-Transformer", "Time-Transformer", "RoPE-Transformer", "ContiFormer", "S5", "Mamba"]}
         for seed in SEEDS:
             torch.manual_seed(seed)
             models = build_benchmark_models(bundle.in_features, bundle.out_features)

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Dict, List
 
-MODEL_ORDER = ["Padong", "Padong-Undamped", "DAWIN-Transformer", "Time-Transformer", "RoPE-Transformer", "ContiFormer", "S5", "Mamba"]
+MODEL_ORDER = ["Padong", "Padong-Linear", "Padong-Undamped", "DAWIN-Transformer", "Time-Transformer", "RoPE-Transformer", "ContiFormer", "S5", "Mamba"]
 
 TASK_LABELS = {
     "damped_oscillator": "Damped Oscillator",
