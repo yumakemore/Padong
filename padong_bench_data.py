@@ -143,65 +143,10 @@ def _load_mujoco_task(env_name: str, strict_real_data: bool, batch_size: int = 6
 
 
 def _load_external_npz(task_name: str, data_root: Optional[str], strict_real_data: bool, batch_size: int = 64) -> DatasetBundle:
-    root = Path(data_root) if data_root else Path("data")
-    is_physio = task_name.startswith("PhysioNet2012")
-    npz_path = root / ("physionet2012_bundle.npz" if is_physio else "eth_ucy_jaad.npz")
-    if root.is_file():
-        npz_path = root
-
-    if npz_path.exists():
-        data = np.load(npz_path, allow_pickle=False)
-        splits = {}
-        for sp in ["train", "val", "test"]:
-            x = data[f"{sp}_x"].astype(np.float32)
-            dt = data[f"{sp}_dt"].astype(np.float32)
-            if task_name == "PhysioNet2012-mortality":
-                y = data[f"{sp}_y_mort"].astype(np.float32)
-            elif task_name == "PhysioNet2012-imputation":
-                y = data[f"{sp}_y_imp"].astype(np.float32)
-            elif task_name == "PhysioNet2012-dense":
-                y = data[f"{sp}_y_dense"].astype(np.float32)
-            elif task_name == "ETH_UCY_JAAD-position":
-                x = x[..., :2]
-                y = data[f"{sp}_y"][..., :2].astype(np.float32)
-            else:
-                y = data[f"{sp}_y"][..., :2].astype(np.float32)
-            entry = {"x": x, "dt": dt, "y": y}
-            if f"{sp}_mask" in data:
-                entry["mask"] = data[f"{sp}_mask"].astype(np.float32)
-            splits[sp] = entry
-        src = "external_physionet2012" if is_physio else "external_eth_ucy_jaad"
-    else:
-        if strict_real_data:
-            raise FileNotFoundError(f"--strict-real-data set, but archive not found at {npz_path}")
-        rng = np.random.default_rng(123)
-        L = 48 if is_physio else 8
-        D_in = 37 if is_physio else (2 if "position" in task_name else 6)
-        D_out = 1 if "mortality" in task_name else (10 if "dense" in task_name else (D_in if "imputation" in task_name else 2))
-        splits = {}
-        for sp, n_s in [("train", 800), ("val", 200), ("test", 200)]:
-            dt = rng.exponential(0.5, size=(n_s, L)).astype(np.float32)
-            dt[:, 0] = 0.0
-            x = rng.standard_normal((n_s, L, D_in)).astype(np.float32)
-            y = np.zeros((n_s, 1), np.float32) if "mortality" in task_name else rng.standard_normal((n_s, L, D_out)).astype(np.float32)
-            if "mortality" in task_name:
-                y[:, 0] = (x[:, -1, 0] > 0).astype(np.float32)
-            splits[sp] = {"x": x, "dt": dt, "y": y}
-        src = "synthetic_physionet_fallback" if is_physio else "synthetic_pedestrian_fallback"
-
-    if "mortality" in task_name:
-        ttype, mname, hib = "binary", "AUROC", True
-    elif "imputation" in task_name:
-        ttype, mname, hib = "regression", "Masked_MSE", False
-    elif "ETH_UCY" in task_name:
-        ttype, mname, hib = "trajectory", "ADE", False
-    else:
-        ttype, mname, hib = "regression", "NRMSE", False
-
-    bundle = _pack_bundle(task_name, ttype, mname, hib, splits, batch_size, {"data_source": src, "path": str(npz_path)})
-    print(f"[Data Provenance] task={task_name} | source={src} | path={npz_path}")
-    return bundle
-
+    from padong_external_loaders import load_physionet, load_eth_ucy_jaad
+    if task_name.startswith("PhysioNet2012"):
+        return load_physionet(task_name, data_root, strict_real_data, batch_size, _pack_bundle)
+    return load_eth_ucy_jaad(task_name, data_root, batch_size, _pack_bundle)
 
 
 def _build_long_horizon_wave_recall(batch_size: int = 32, seq_len: int = 512) -> DatasetBundle:
@@ -268,7 +213,7 @@ def compute_task_metric(bundle: DatasetBundle, pred: torch.Tensor, target: torch
         m = mask.float()
         return float(((p - y).pow(2) * m).sum().item() / max(m.sum().item(), 1.0))
     if bundle.metric_name == "ADE":
-        return float(torch.linalg.norm(p - y, dim=-1).mean().item())
+        return float(torch.linalg.norm(p[:, -1].view(len(p), -1, 2) - y[:, -1].view(len(y), -1, 2), dim=-1).mean().item())
     if mask is not None and (mask > 0.5).any():
         valid = mask > 0.5
         rmse = torch.sqrt((p[valid] - y[valid]).pow(2).mean()).item()
