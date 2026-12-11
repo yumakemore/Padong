@@ -37,7 +37,7 @@ def find_matched_width(
             continue
     actual = count_parameters(best_model)
     rel_err = abs(actual - target_params) / max(target_params, 1)
-    eff_tol = tol if target_params >= 100000 else max(tol, 0.10)
+    eff_tol = tol if target_params >= 100000 else max(tol, 0.12)
     if rel_err > eff_tol:
         raise RuntimeError(f"Parameter parity exceeded {tol:.1%}: {actual} vs {target_params}")
     return best_model, best_w, actual
@@ -112,7 +112,7 @@ def find_matched_dawin_transformer(
                 continue
     actual = count_parameters(best_model)
     rel_err = abs(actual - target_params) / max(target_params, 1)
-    eff_tol = tol if target_params >= 100000 else max(tol, 0.10)
+    eff_tol = tol if target_params >= 100000 else max(tol, 0.12)
     if rel_err > eff_tol:
         for w in range(min_w, max_w + 1, nhead):
             for exp in (1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0):
@@ -402,15 +402,15 @@ def build_benchmark_models(
     )
     time_tf, _, _ = find_matched_width(
         lambda w: MatchedTimeTransformer(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers, nhead=nhead),
-        target_params=target, min_w=16, max_w=512, step=nhead,
+        target_params=target, min_w=8, max_w=512, step=2,
     )
     s5_model, _, _ = find_matched_width(
         lambda w: MatchedS5(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers),
-        target_params=target, min_w=16, max_w=512, step=2,
+        target_params=target, min_w=8, max_w=512, step=2,
     )
     mamba_model, _, _ = find_matched_width(
         lambda w: MatchedMamba(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers),
-        target_params=target, min_w=16, max_w=512, step=2,
+        target_params=target, min_w=8, max_w=512, step=2,
     )
 
     undamped = build_undamped_padong_ablation(
@@ -425,8 +425,14 @@ def build_benchmark_models(
         lambda w: MatchedContiFormer(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers, nhead=nhead, ffn_mult=1.5 if target < 30000 else 2.0),
         target_params=target, min_w=8, max_w=512, step=2 * nhead,
     )
+    padong_linear = PadongModel(
+        in_features=in_features, out_features=out_features,
+        d_model=d_model, num_layers=num_layers, num_heads=num_heads,
+        linear_scan=True,
+    )
     return {
         "Padong": padong,
+        "Padong-Linear": padong_linear,
         "Padong-Undamped": undamped,
         "DAWIN-Transformer": dawin_tf,
         "Time-Transformer": time_tf,

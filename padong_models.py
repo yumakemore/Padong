@@ -20,7 +20,7 @@ class PadongModel(nn.Module):
         dropout: float = 0.0,
         causal: bool = True,
         pool: str = "none",
-        use_parallel_scan: bool = True,
+        use_parallel_scan: bool = True, linear_scan: bool = False, chunk_size: int = 1024,
     ):
         super().__init__()
         self.pool = pool
@@ -35,7 +35,7 @@ class PadongModel(nn.Module):
                     omega_init_max=omega_init_max,
                     dropout=dropout,
                     causal=causal,
-                    use_parallel_scan=use_parallel_scan,
+                    use_parallel_scan=use_parallel_scan, linear_scan=linear_scan, chunk_size=chunk_size,
                 )
                 for _ in range(num_layers)
             ]
