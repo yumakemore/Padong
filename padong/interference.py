@@ -12,15 +12,16 @@ except ImportError:
 
 
 def _wave_field_op(el, er):
-    drl, dil, srl, sil, zrl, zil = el
-    drr, dir_, srr, sir, zrr, zir = er
+    decl, drl, dil, srl, sil, zrl, zil = el
+    decr, drr, dir_, srr, sir, zrr, zir = er
+    dec = decr * decl
     dr = drr * drl - dir_ * dil
     di = drr * dil + dir_ * drl
     sr = (drr[..., None, None] * srl - dir_[..., None, None] * sil) + srr
     si = (drr[..., None, None] * sil + dir_[..., None, None] * srl) + sir
-    zr = (drr[..., None] * zrl - dir_[..., None] * zil) + zrr
-    zi = (drr[..., None] * zil + dir_[..., None] * zrl) + zir
-    return (dr, di, sr, si, zr, zi)
+    zr = decr[..., None] * zrl + zrr
+    zi = decr[..., None] * zil + zir
+    return (dec, dr, di, sr, si, zr, zi)
 
 
 class PadongInterference(nn.Module):
@@ -78,7 +79,7 @@ class PadongInterference(nn.Module):
         sr_in = torch.einsum("bhld,bhlv->bhldv", pkr, vr) + torch.einsum("bhld,bhlv->bhldv", pki, vi)
         si_in = torch.einsum("bhld,bhlv->bhldv", pkr, vi) - torch.einsum("bhld,bhlv->bhldv", pki, vr)
         if self.use_parallel_scan and L > 1:
-            _, _, sr, si, zr, zi = associative_scan(_wave_field_op, (dr, di, sr_in, si_in, pkr, -pki), dim=2, combine_mode="generic")
+            _, _, _, sr, si, zr, zi = associative_scan(_wave_field_op, (dec, dr, di, sr_in, si_in, pkr, pki), dim=2, combine_mode="generic")
         else:
             srl, sil, zrl, zil = [], [], [], []
             spr = torch.zeros(B, H, d_h, d_h, device=qr.device)
@@ -86,12 +87,12 @@ class PadongInterference(nn.Module):
             for t in range(L):
                 drm, dim_ = dr[:, :, t, None, None], di[:, :, t, None, None]
                 spr, spi = (drm * spr - dim_ * spi) + sr_in[:, :, t], (drm * spi + dim_ * spr) + si_in[:, :, t]
-                drv, div = dr[:, :, t, None], di[:, :, t, None]
-                zpr, zpi = (drv * zpr - div * zpi) + pkr[:, :, t], (drv * zpi + div * zpr) - pki[:, :, t]
+                dcv = dec[:, :, t, None]
+                zpr, zpi = dcv * zpr + pkr[:, :, t], dcv * zpi + pki[:, :, t]
                 srl.append(spr); sil.append(spi); zrl.append(zpr); zil.append(zpi)
             sr, si, zr, zi = torch.stack(srl, 2), torch.stack(sil, 2), torch.stack(zrl, 2), torch.stack(zil, 2)
         num = torch.einsum("bhld,bhldv->bhlv", pqr, sr) - torch.einsum("bhld,bhldv->bhlv", pqi, si)
-        den = (torch.einsum("bhld,bhld->bhl", pqr, zr) - torch.einsum("bhld,bhld->bhl", pqi, zi)).clamp(min=1.0).unsqueeze(-1)
+        den = (torch.einsum("bhld,bhld->bhl", pqr, zr) + torch.einsum("bhld,bhld->bhl", pqi, zi)).clamp(min=1e-6).unsqueeze(-1)
         return num / den
 
     def _forward_tiled(self, qr, qi, kr, ki, vr, vi, tauf, reset_mask):
