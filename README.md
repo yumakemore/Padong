@@ -51,6 +51,38 @@ print(f"Device: {device} | Output shape: {tuple(y.shape)}")
 print(f"Task loss: {loss.item():.6f} | Laplacian penalty: {reg_loss.item():.6f}")
 ```
 
+### Drop-In Replacement for Transformers When Inputs Carry Irregular Intervals
+
+`PadongModel` (or `PadongLayer`) serves as a direct, solver-free drop-in replacement for causal Transformer architectures whenever input sequences carry irregular physical intervals $\Delta t$:
+
+```python
+import torch
+import torch.nn as nn
+from padong import PadongModel
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+x = torch.randn(8, 128, 16, device=device)      # [B, L, d_in]
+dt = torch.rand(8, 128, device=device) * 0.5    # irregular elapsed intervals
+dt[:, 0] = 0.0
+
+# --- Standard Discrete Transformer (assumes uniform clock; ignores irregular dt) ---
+# enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(64, 4, batch_first=True), num_layers=2).to(device)
+
+# --- Drop-In Continuous-Time Replacement (with PadongModel) ---
+# Fuses non-local damped wave interference + O(log L) associative wave integration (linear_scan=False or True)
+model = PadongModel(
+    in_features=16,
+    out_features=4,
+    d_model=64,
+    num_layers=2,
+    num_heads=4,
+    linear_scan=False,  # set True for O(L) associative wave-field scaling on long streams
+).to(device)
+
+y = model(x, dt)                                # [8, 128, 4]
+reg_loss = model.laplacian_penalty()            # closed-form spatiotemporal curvature penalty
+```
+
 ## Interactive Execution (Google Colab)
 
 For interactive, cell-by-cell execution on cloud GPUs (`B200`, `B100`, `G4`, `A100`, `L4`, or `T4`), open [`Padong_Quickstart.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb) directly in Google Colab (`pip install padong`) to verify $\Delta t$-shuffling causality and plot out-of-range horizon extrapolation, or launch [`Padong_10seed.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_10seed.ipynb) for the full 12-task, 10-seed reproducibility suite with automatic Google Drive checkpointing.
@@ -176,3 +208,4 @@ If you find Padong useful in your research, please cite the software archive and
 ## License
 
 This project is released under the [MIT License](https://github.com/yumakemore/Padong/blob/main/LICENSE).
+
