@@ -66,7 +66,12 @@ dt = torch.rand(8, 128, device=device) * 0.5    # irregular elapsed intervals
 dt[:, 0] = 0.0
 
 # --- Standard Discrete Transformer (assumes uniform clock; ignores irregular dt) ---
-# enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(64, 4, batch_first=True), num_layers=2).to(device)
+# baseline = nn.Sequential(
+#     nn.Linear(16, 64),
+#     nn.TransformerEncoder(nn.TransformerEncoderLayer(64, 4, batch_first=True), num_layers=2),
+#     nn.Linear(64, 4),
+# ).to(device)
+# y_discrete = baseline(x)                      # [8, 128, 4] (blind to irregular dt)
 
 # --- Drop-In Continuous-Time Replacement (with PadongModel) ---
 # Fuses non-local damped wave interference + O(log L) associative wave integration (linear_scan=False or True)
