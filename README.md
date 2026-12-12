@@ -117,7 +117,7 @@ pip install -r requirements.txt
 tar -xzf data/dawin_external_data.tar.gz
 ```
 
-Run both verification suites to validate continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), **Theorem 3** (Uniform BIBO Stability under $\|\mathbf{x}_i\| = 10^6$), parameter parity ($\le 2\%$), and BF16 autocast stability:
+Run both verification suites to validate continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), **Theorem 3** (Uniform BIBO Stability under $\|\mathbf{x}_i\| = 10^6$), parameter parity ($\le 3\%$), and BF16 autocast stability:
 
 ```bash
 python3 verify_padong_theory.py
@@ -171,7 +171,7 @@ Running the benchmark and export scripts populates `./results_padong` with:
 ### Benchmark Datasets, Comparators & Runners
 
 * `padong_bench_data.py`: Standardized data loaders, training-only normalization pipelines, and task metrics for synthetic & long-horizon controls (`damped_oscillator`, `dt_irrelevant`, `long_horizon_wave_recall` at L=512), irregularly subsampled MuJoCo dynamics (`HalfCheetah-v5`, `Hopper-v5`, `Reacher-v5`, `Walker2d-v5`), patient-disjoint `PhysioNet2012` clinical tasks, and agent-disjoint `ETH_UCY_JAAD` pedestrian trajectories (`--strict-real-data` provenance checks).
-* `padong_bench_models.py`: Parameter-matched 9-model comparator & ablation suite (`Padong`, `Padong-Linear`, `Padong-Undamped`, `DAWIN-Transformer`, `Time-Transformer`, `RoPE-Transformer`, `ContiFormer`, `Mamba`, `S5`) and automatic width matching ($\le 2\%$ parameter parity).
+* `padong_bench_models.py`: Parameter-matched 9-model comparator & ablation suite (`Padong`, `Padong-Linear`, `Padong-Undamped`, `DAWIN-Transformer`, `Time-Transformer`, `RoPE-Transformer`, `ContiFormer`, `Mamba`, `S5`) and automatic width matching ($\le 3\%$ parameter parity).
 * `run_padong_benchmarks.py`: Main 10-seed (`101`–`110`) parameter-matched benchmark runner with `--precision bf16`, automatic incremental resume (`--force` to overwrite), RQ3 $\Delta t$-intervention diagnostics, and standalone RQ4 GPU profiling (`--profile-only`).
 * `run_all_padong_benchmarks.sh`: End-to-end shell script orchestrating the full 12-task 10-seed benchmark sweep, RQ4 GPU profiling, table compilation, and figure generation.
 * `export_padong_tables.py`: Compiles `master_benchmark_summary_<precision>.json` and `rq4_scaling_<precision>.json` into publication-ready LaTeX `booktabs` tables (`padong_tables_<precision>.tex`) with paired differences, 95% bootstrap CIs, and two-sided bootstrap $p$-values.
@@ -180,7 +180,7 @@ Running the benchmark and export scripts populates `./results_padong` with:
 ### Verification Suites & Interactive Notebooks
 
 * `verify_padong_theory.py`: Validates strict continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), and **Theorem 3** (Uniform BIBO Stability under $\|\mathbf{x}_i\| = 10^6$).
-* `verify_padong_harness.py`: Validates parameter parity ($\le 2\%$), BF16 autocast stability across comparators, gradient flow, and the end-to-end benchmark/export pipeline.
+* `verify_padong_harness.py`: Validates parameter parity ($\le 3\%$), BF16 autocast stability across comparators, gradient flow, and the end-to-end benchmark/export pipeline.
 * [`Padong_Quickstart.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb): Lightweight 30-second Google Colab quickstart demo (`pip install padong`) verifying $\Delta t$-shuffling causality and out-of-range horizon extrapolation.
 * [`Padong_10seed.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_10seed.ipynb): End-to-end Google Colab notebook reproducing all 12-task, 10-seed (`101`–`110`) benchmarks, RQ3 $\Delta t$-interventions, RQ4 GPU scaling, and LaTeX/figure exports with Google Drive checkpointing.
 

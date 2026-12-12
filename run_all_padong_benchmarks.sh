@@ -37,3 +37,16 @@ for gpu in $(seq 0 $((NUM_GPUS - 1))); do
     ) > "logs/gpu${gpu}.log" 2>&1 &
 done
 wait
+
+python3 -c '
+import glob, json
+from pathlib import Path
+summary = {}
+for p in sorted(glob.glob("results_padong/*_bf16_results.json")):
+    d = json.loads(Path(p).read_text())
+    summary[d["task"]] = d
+Path("results_padong/master_benchmark_summary_bf16.json").write_text(json.dumps(summary, indent=2))
+print(f"Merged {len(summary)}/12 tasks into master_benchmark_summary_bf16.json")
+'
+python3 export_padong_tables.py --results-dir results_padong --precision bf16
+python3 plot_padong_figures.py --results-dir results_padong --precision bf16 --formats pdf png

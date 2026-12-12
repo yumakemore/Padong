@@ -86,7 +86,7 @@ def find_matched_dawin_transformer(
     max_w: int = 512,
     tol: float = 0.03,
 ) -> Tuple[nn.Module, int, int]:
-    """Match DAWINTransformer within <= 2% by searching over d_model and wave_expansion."""
+    """Match DAWINTransformer within <= 3% by searching over d_model and wave_expansion."""
     sig = inspect.signature(DAWINTransformer.__init__)
     params = sig.parameters
     exp_candidates = (1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0) if "wave_expansion" in params else (2.0,)
@@ -388,7 +388,7 @@ def build_benchmark_models(
     num_layers: int = 2,
     num_heads: int = 4,
 ) -> Dict[str, nn.Module]:
-    """Construct Padong and strictly parameter-matched comparators (<= 2% parity)."""
+    """Construct Padong and strictly parameter-matched comparators (<= 3% parity)."""
     padong = PadongModel(
         in_features=in_features, out_features=out_features,
         d_model=d_model, num_layers=num_layers, num_heads=num_heads,
