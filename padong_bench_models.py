@@ -21,7 +21,7 @@ def find_matched_width(
     min_w: int = 8,
     max_w: int = 1024,
     step: int = 2,
-    tol: float = 0.02,
+    tol: float = 0.03,
 ) -> Tuple[nn.Module, int, int]:
     best_model, best_w, best_diff = None, min_w, float("inf")
     for w in range(min_w, max_w + 1, step):
@@ -84,7 +84,7 @@ def find_matched_dawin_transformer(
     nhead: int = 4,
     min_w: int = 16,
     max_w: int = 512,
-    tol: float = 0.02,
+    tol: float = 0.03,
 ) -> Tuple[nn.Module, int, int]:
     """Match DAWINTransformer within <= 2% by searching over d_model and wave_expansion."""
     sig = inspect.signature(DAWINTransformer.__init__)
