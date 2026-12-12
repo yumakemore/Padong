@@ -26,15 +26,29 @@ pip install padong
 import torch
 from padong import PadongModel
 
-B, L, D = 4, 32, 16
-x = torch.randn(B, L, D)
-dt = torch.rand(B, L) * 0.5 + 0.05
-dt[:, 0] = 0.0
+device = "cuda" if torch.cuda.is_available() else "cpu"
+B, L, D = 4, 32, 16                                # batch size, sequence length, input features
+x = torch.randn(B, L, D, device=device)            # irregular observation sequence [B, L, D]
+dt = torch.rand(B, L, device=device) * 0.5 + 0.05  # positive elapsed physical intervals Δt_i
+dt[:, 0] = 0.0                                     # zero-interval boundary at sequence start
 
-model = PadongModel(in_features=D, out_features=4, d_model=64, num_layers=2, num_heads=4)
-y = model(x, dt)
-loss = y.pow(2).mean() + 1e-4 * model.laplacian_penalty()
-loss.backward()
+# Fuse non-local damped wave interference + local O(log L) associative integration
+model = PadongModel(
+    in_features=D,
+    out_features=4,
+    d_model=64,
+    num_layers=2,
+    num_heads=4,
+    # linear_scan=True,  # optional O(L) associative wave-field scan (Padong-Linear)
+).to(device)
+
+y = model(x, dt)                                   # continuous-time forward pass -> [B, L, 4]
+reg_loss = model.laplacian_penalty()               # closed-form spatiotemporal curvature penalty
+loss = y.pow(2).mean() + 1e-4 * reg_loss           # task objective + curvature regularization
+loss.backward()                                    # backpropagate through wave & damper states
+
+print(f"Device: {device} | Output shape: {tuple(y.shape)}")
+print(f"Task loss: {loss.item():.6f} | Laplacian penalty: {reg_loss.item():.6f}")
 ```
 
 ## Interactive Execution (Google Colab)
