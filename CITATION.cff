@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use Padong in your research, please cite this software."
 title: "Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration"
-version: "0.1.9"
+version: "0.2.0"
 doi: "10.5281/zenodo.24968225"
 date-released: "2026-12-08"
 license: "MIT"
