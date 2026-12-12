@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "padong"
-version = "0.1.6"
+version = "0.1.7"
 description = "Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration"
 readme = "README.md"
 requires-python = ">=3.10"
