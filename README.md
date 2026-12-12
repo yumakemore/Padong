@@ -83,7 +83,6 @@ model = PadongModel(
     num_heads=4,
     linear_scan=False,  # set True for O(L) associative wave-field scaling on long streams
 ).to(device)
-
 y = model(x, dt)                                # [8, 128, 4]
 reg_loss = model.laplacian_penalty()            # closed-form spatiotemporal curvature penalty
 ```
