@@ -2,7 +2,7 @@
 
 **Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration**
 
-[![PyPI version](https://badge.fury.io/py/padong.svg)](https://pypi.org/project/padong/)
+[![PyPI version](https://img.shields.io/pypi/v/padong.svg)](https://pypi.org/project/padong/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24968225-blue.svg)](https://doi.org/10.5281/zenodo.24968225)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Verification CI](https://github.com/yumakemore/Padong/actions/workflows/ci.yml/badge.svg)](https://github.com/yumakemore/Padong/actions/workflows/ci.yml)
