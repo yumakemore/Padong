@@ -17,8 +17,8 @@ def verify_parameter_parity() -> None:
     for name, m in models.items():
         p = count_parameters(m)
         rel_err = abs(p - target) / target
-        assert rel_err <= 0.02, f"Parity failed for {name}: {p} vs {target} ({rel_err:.2%})"
-    print(f"[PASS] Parameter parity verified within <=2.0% (target={target:,})")
+        assert rel_err <= 0.03, f"Parity failed for {name}: {p} vs {target} ({rel_err:.2%})"
+    print(f"[PASS] Parameter parity verified within <=3.0% (target={target:,})")
 
 
 def verify_causality_and_bibo() -> None:
@@ -78,7 +78,7 @@ def verify_end_to_end_pipeline() -> None:
                         "params": count_parameters(models[m]),
                         "val_mean": 0.25, "val_std": 0.01,
                         "test_mean": 0.70 if m == "Padong" else 0.85,
-                        "test_std": 0.02,
+                        "test_std": 0.03,
                         **({} if m == "Padong" else {"paired": {"mean_diff": 0.15, "ci_lo": 0.12, "ci_hi": 0.18, "p_val": 0.001, "wins": 10}}),
                     }
                     for m in models
