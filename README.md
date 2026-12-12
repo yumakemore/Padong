@@ -19,7 +19,7 @@
 Install the core PyTorch & Triton primitive directly from PyPI:
 
 ```bash
-pip install padong
+pip install --upgrade padong
 ```
 
 ```python
