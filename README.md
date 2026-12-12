@@ -114,7 +114,7 @@ Running the benchmark and export scripts populates `./results_padong` with:
 ### Core Architecture & PyPI Package (`padong/`)
 
 * `padong/` (`__init__.py`, `interference.py`, `layer.py`, `models.py`): Installable PyPI package (`pip install padong`) exposing `PadongInterference`, `PadongLayer`, and `PadongModel` alongside `DAWINLinear` integration and closed-form spatiotemporal Laplacian regularization (`laplacian_penalty()`).
-* `padong_interference.py`: Non-local damped wave interference operator (`PadongInterference`) projecting events into complex wave states via `DAWINLinear`, computing causal pairwise phase-resonant interference modulated by $D_h(\Delta\tau_{ij}) = \exp(-(\gamma_h + i\omega_h)\Delta\tau_{ij})$, and transporting attended values in closed form.
+* `padong_interference.py`: Non-local damped wave interference operator (`PadongInterference`) with learnable wave–particle duality gate, query-tile exact evaluation ($L > 1024$), and $\mathcal{O}(L)$ associative wave-field scan (`linear_scan=True`, used by `Padong-Linear`).
 * `padong_layer.py`: Pre-Norm residual `PadongLayer` fusing non-local `PadongInterference` with local $O(\log L)$ associative wave integration (`DAWINLinear`) across irregular intervals $\Delta t_i$.
 * `padong_models.py`: Full sequence modeling backbone (`PadongModel`) stacking `PadongLayer` blocks with task-specific input/readout projections and aggregate Laplacian curvature penalties.
 
