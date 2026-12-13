@@ -9,7 +9,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-MODEL_ORDER = ["Padong", "Padong-Linear", "Padong-Undamped", "DAWIN-Transformer", "Time-Transformer", "RoPE-Transformer", "ContiFormer", "S5", "Mamba"]
+MODEL_ORDER = ["Padong", "Padong-Linear", "Padong-Undamped", "DAWIN-Transformer", "Time-Transformer", "RoPE-Transformer", "ContiFormer", "GRU-D", "S5", "Mamba"]
 MODEL_COLORS = {
     "Padong": "#B22222",
     "Padong-Linear": "#D55E00",
@@ -20,6 +20,7 @@ MODEL_COLORS = {
     "Padong-Undamped": "#E69F00",
     "RoPE-Transformer": "#56B4E9",
     "ContiFormer": "#7F3C8D",
+    "GRU-D": "#666666",
 }
 MODEL_MARKERS = {
     "Padong": "o",
@@ -31,6 +32,7 @@ MODEL_MARKERS = {
     "Padong-Undamped": "v",
     "RoPE-Transformer": "<",
     "ContiFormer": ">",
+    "GRU-D": "X",
 }
 TASK_LABELS = {
     "damped_oscillator": "Damped Oscillator",

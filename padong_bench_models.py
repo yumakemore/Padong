@@ -365,6 +365,82 @@ class MatchedContiFormer(nn.Module):
         return out.to(orig_dtype)
 
 
+class MatchedGRUD(nn.Module):
+    """Continuous-time GRU-D comparator with feature-wise and hidden-state exponential decay."""
+
+    def __init__(self, in_features: int, out_features: int, d_model: int, num_layers: int = 2):
+        super().__init__()
+        self.in_features = in_features
+        self.d_model = d_model
+        self.num_layers = num_layers
+        # PhysioNet2012-mortality & imputation pack [x_val (36), mask (36), dt (1)] -> D_in = 73
+        self.has_mask_channels = (in_features == 73)
+        if self.has_mask_channels:
+            n_feat = 36
+            self.n_feat = n_feat
+            self.gamma_x_layer = nn.Linear(n_feat, n_feat)
+            self.gamma_h_layer = nn.Linear(1, d_model)
+            gru_in = 2 * n_feat
+        else:
+            self.n_feat = in_features
+            self.gamma_x_layer = None
+            self.gamma_h_layer = nn.Linear(1, d_model)
+            gru_in = in_features
+
+        self.cells = nn.ModuleList([
+            nn.GRUCell(gru_in if i == 0 else d_model, d_model)
+            for i in range(num_layers)
+        ])
+        self.out_norm = nn.LayerNorm(d_model)
+        self.head = nn.Linear(d_model, out_features)
+
+    def forward(self, x: torch.Tensor, dt: torch.Tensor, reset_mask=None) -> torch.Tensor:
+        orig_dtype = x.dtype
+        B, L, _ = x.shape
+        dt_f = dt.float().clamp(min=0.0).unsqueeze(-1)
+        with torch.amp.autocast(device_type=x.device.type, enabled=False):
+            xf = x.float()
+            h_list = [torch.zeros(B, self.d_model, device=x.device, dtype=torch.float32) for _ in range(self.num_layers)]
+            if self.has_mask_channels:
+                vals = xf[..., : self.n_feat]
+                masks = xf[..., self.n_feat : 2 * self.n_feat].clamp(0.0, 1.0)
+                denom = masks.sum(dim=(0, 1)).clamp_min(1.0)
+                x_mean = (vals * masks).sum(dim=(0, 1)) / denom
+                last_x = x_mean.unsqueeze(0).expand(B, -1).clone()
+                delta_x = torch.zeros(B, self.n_feat, device=x.device, dtype=torch.float32)
+
+            ys = []
+            for t in range(L):
+                dt_t = dt_f[:, t]
+                if reset_mask is not None:
+                    keep = (1.0 - reset_mask[:, t].float()).unsqueeze(-1)
+                    h_list = [h * keep for h in h_list]
+                    if self.has_mask_channels:
+                        delta_x = delta_x * keep
+                        last_x = torch.where(keep > 0.5, last_x, x_mean.unsqueeze(0).expand(B, -1))
+
+                if self.has_mask_channels:
+                    x_t = vals[:, t]
+                    m_t = masks[:, t]
+                    delta_x = torch.where(m_t > 0.5, torch.zeros_like(delta_x), delta_x + dt_t)
+                    last_x = torch.where(m_t > 0.5, x_t, last_x)
+                    gamma_x = torch.exp(-F.relu(self.gamma_x_layer(delta_x)))
+                    x_decayed = m_t * x_t + (1.0 - m_t) * (gamma_x * last_x + (1.0 - gamma_x) * x_mean.unsqueeze(0))
+                    inp = torch.cat([x_decayed, m_t], dim=-1)
+                else:
+                    inp = xf[:, t]
+
+                gamma_h = torch.exp(-F.relu(self.gamma_h_layer(dt_t)))
+                h0 = self.cells[0](inp, gamma_h * h_list[0])
+                h_list[0] = h0
+                for li in range(1, self.num_layers):
+                    h_list[li] = self.cells[li](h_list[li - 1], h_list[li])
+                ys.append(h_list[-1])
+
+            out = self.head(self.out_norm(torch.stack(ys, dim=1)))
+        return out.to(orig_dtype)
+
+
 def build_undamped_padong_ablation(**kwargs) -> PadongModel:
     """Internal Stage-1 ablation: disables Stage-1 damping (gamma_h = 0)."""
     model = PadongModel(**kwargs)
@@ -425,6 +501,10 @@ def build_benchmark_models(
         lambda w: MatchedContiFormer(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers, nhead=nhead, ffn_mult=1.5 if target < 30000 else 2.0),
         target_params=target, min_w=8, max_w=512, step=2 * nhead,
     )
+    grud_model, _, _ = find_matched_width(
+        lambda w: MatchedGRUD(in_features=in_features, out_features=out_features, d_model=w, num_layers=num_layers),
+        target_params=target, min_w=8, max_w=512, step=2,
+    )
     padong_linear = PadongModel(
         in_features=in_features, out_features=out_features,
         d_model=d_model, num_layers=num_layers, num_heads=num_heads,
@@ -438,6 +518,7 @@ def build_benchmark_models(
         "Time-Transformer": time_tf,
         "RoPE-Transformer": rope_tf,
         "ContiFormer": conti_tf,
+        "GRU-D": grud_model,
         "S5": s5_model,
         "Mamba": mamba_model,
     }
