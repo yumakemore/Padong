@@ -136,6 +136,18 @@ python run_padong_benchmarks.py --tasks PhysioNet2012-mortality PhysioNet2012-im
 python run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
 ```
 
+#### Parallel Execution Across Multiple CUDA Devices (Optional)
+
+On multi-GPU nodes (e.g., 4× or 8× NVIDIA B200/A100/H100), distribute independent task groups across separate `--device` workers in parallel and wait for all workers to finish before exporting tables and figures:
+
+```bash
+python run_padong_benchmarks.py --tasks damped_oscillator dt_irrelevant long_horizon_wave_recall HalfCheetah-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0 &
+python run_padong_benchmarks.py --tasks Hopper-v5 Reacher-v5 Walker2d-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:1 &
+python run_padong_benchmarks.py --tasks PhysioNet2012-mortality PhysioNet2012-imputation PhysioNet2012-dense --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:2 &
+python run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:3 &
+wait
+```
+
 ### 3. Standalone RQ4 GPU Profiling & Manual Table/Figure Export
 
 ```bash
