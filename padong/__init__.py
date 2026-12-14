@@ -2,5 +2,5 @@ from padong_interference import PadongInterference
 from padong_layer import PadongLayer
 from padong_models import PadongModel
 
-__version__ = "0.2.5"
+__version__ = "0.2.6"
 __all__ = ["PadongInterference", "PadongLayer", "PadongModel"]
