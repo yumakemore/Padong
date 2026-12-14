@@ -120,8 +120,8 @@ tar -xzf data/dawin_external_data.tar.gz
 Run both verification suites to validate continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), **Theorem 3** (Uniform BIBO Stability under $\|\mathbf{x}_i\| = 10^6$), parameter parity ($\le 3\%$), and BF16 autocast stability:
 
 ```bash
-python3 verify_padong_theory.py
-python3 verify_padong_harness.py
+python verify_padong_theory.py
+python verify_padong_harness.py
 ```
 
 Following our NVIDIA B200 experimental protocol, mixed-precision runs default to `--precision bf16` with matrix-multiplication TF32 disabled (`torch.backends.cuda.matmul.allow_tf32 = False`), cuDNN TF32 enabled (`torch.backends.cudnn.allow_tf32 = True`), and FP32 accumulation retained inside the associative scan recurrence and `PadongInterference` phase-evolution kernels.
@@ -137,17 +137,17 @@ bash run_all_padong_benchmarks.sh
 Or invoke individual dataset groups directly:
 
 ```bash
-python3 run_padong_benchmarks.py --tasks damped_oscillator dt_irrelevant long_horizon_wave_recall HalfCheetah-v5 Hopper-v5 Reacher-v5 Walker2d-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
-python3 run_padong_benchmarks.py --tasks PhysioNet2012-mortality PhysioNet2012-imputation PhysioNet2012-dense --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
-python3 run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
+python run_padong_benchmarks.py --tasks damped_oscillator dt_irrelevant long_horizon_wave_recall HalfCheetah-v5 Hopper-v5 Reacher-v5 Walker2d-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
+python run_padong_benchmarks.py --tasks PhysioNet2012-mortality PhysioNet2012-imputation PhysioNet2012-dense --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
+python run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
 ```
 
 ### 3. Standalone RQ4 GPU Profiling & Manual Table/Figure Export
 
 ```bash
-python3 run_padong_benchmarks.py --profile-only --precision bf16 --device cuda:0
-python3 export_padong_tables.py --results-dir results_padong --precision bf16
-python3 plot_padong_figures.py --results-dir results_padong --precision bf16 --formats pdf png
+python run_padong_benchmarks.py --profile-only --precision bf16 --device cuda:0
+python export_padong_tables.py --results-dir results_padong --precision bf16
+python plot_padong_figures.py --results-dir results_padong --precision bf16 --formats pdf png
 ```
 
 ### Generated Output Artifacts

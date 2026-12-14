@@ -32,7 +32,7 @@ jobs:
           fi
 
       - name: Run theoretical verification suite
-        run: python3 verify_padong_theory.py
+        run: python verify_padong_theory.py
 
       - name: Run benchmark and export harness verification
-        run: python3 verify_padong_harness.py
+        run: python verify_padong_harness.py

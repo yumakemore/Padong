@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
+PYTHON_BIN="$(command -v python || command -v python3)"
 set -euo pipefail
 
 mkdir -p logs results_padong
 
-NUM_GPUS=$(python3 -c "import torch; print(torch.cuda.device_count() if torch.cuda.is_available() else 0)")
+NUM_GPUS=$(${PYTHON_BIN} -c "import torch; print(torch.cuda.device_count() if torch.cuda.is_available() else 0)")
 if [ "$NUM_GPUS" -le 1 ]; then
     DEV=$([ "$NUM_GPUS" -eq 1 ] && echo "cuda:0" || echo "cpu")
     echo "Running full 12-task suite + RQ4 profiling sequentially on ${DEV}..."
-    python3 run_padong_benchmarks.py --tasks damped_oscillator dt_irrelevant long_horizon_wave_recall HalfCheetah-v5 Hopper-v5 Reacher-v5 Walker2d-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device "${DEV}"
-    python3 run_padong_benchmarks.py --tasks PhysioNet2012-mortality PhysioNet2012-imputation PhysioNet2012-dense --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device "${DEV}"
-    python3 run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device "${DEV}"
-    python3 run_padong_benchmarks.py --profile-only --precision bf16 --device "${DEV}"
+    ${PYTHON_BIN} run_padong_benchmarks.py --tasks damped_oscillator dt_irrelevant long_horizon_wave_recall HalfCheetah-v5 Hopper-v5 Reacher-v5 Walker2d-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device "${DEV}"
+    ${PYTHON_BIN} run_padong_benchmarks.py --tasks PhysioNet2012-mortality PhysioNet2012-imputation PhysioNet2012-dense --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device "${DEV}"
+    ${PYTHON_BIN} run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device "${DEV}"
+    ${PYTHON_BIN} run_padong_benchmarks.py --profile-only --precision bf16 --device "${DEV}"
     exit 0
 fi
 
@@ -31,14 +32,14 @@ for gpu in $(seq 0 $((NUM_GPUS - 1))); do
     (
         for idx in "${!JOBS[@]}"; do
             if [ $((idx % NUM_GPUS)) -eq "$gpu" ]; then
-                python3 run_padong_benchmarks.py ${JOBS[$idx]} --device "cuda:${gpu}"
+                ${PYTHON_BIN} run_padong_benchmarks.py ${JOBS[$idx]} --device "cuda:${gpu}"
             fi
         done
     ) > "logs/gpu${gpu}.log" 2>&1 &
 done
 wait
 
-python3 -c '
+${PYTHON_BIN} -c '
 import glob, json
 from pathlib import Path
 summary = {}
@@ -48,5 +49,5 @@ for p in sorted(glob.glob("results_padong/*_bf16_results.json")):
 Path("results_padong/master_benchmark_summary_bf16.json").write_text(json.dumps(summary, indent=2))
 print(f"Merged {len(summary)}/12 tasks into master_benchmark_summary_bf16.json")
 '
-python3 export_padong_tables.py --results-dir results_padong --precision bf16
-python3 plot_padong_figures.py --results-dir results_padong --precision bf16 --formats pdf png
+${PYTHON_BIN} export_padong_tables.py --results-dir results_padong --precision bf16
+${PYTHON_BIN} plot_padong_figures.py --results-dir results_padong --precision bf16 --formats pdf png

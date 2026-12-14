@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python
 """Interactive release script for Padong: bumps version across metadata files and pushes git tag."""
 from datetime import date
 from pathlib import Path
