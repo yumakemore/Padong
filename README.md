@@ -131,11 +131,6 @@ Following our NVIDIA B200 experimental protocol, mixed-precision runs default to
 All benchmark, profiling, and export commands save outputs to `./results_padong` by default (override with `--results-dir <PATH>`):
 
 ```bash
-```
-
-Or invoke individual dataset groups directly:
-
-```bash
 python run_padong_benchmarks.py --tasks damped_oscillator dt_irrelevant long_horizon_wave_recall HalfCheetah-v5 Hopper-v5 Reacher-v5 Walker2d-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
 python run_padong_benchmarks.py --tasks PhysioNet2012-mortality PhysioNet2012-imputation PhysioNet2012-dense --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
 python run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0
