@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-PYTHON_BIN="$(command -v python || command -v python3)"
+PYTHON_BIN="$(command -v python || command -v python)"
 set -euo pipefail
 
 mkdir -p logs results_padong
