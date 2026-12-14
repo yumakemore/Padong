@@ -138,14 +138,29 @@ python run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motio
 
 #### Parallel Execution Across Multiple CUDA Devices (Optional)
 
-On multi-GPU nodes (e.g., 4× or 8× NVIDIA B200/A100/H100), distribute independent task groups across separate `--device` workers in parallel and wait for all workers to finish before exporting tables and figures:
+On multi-GPU nodes (e.g., 4× or 8× NVIDIA B200/A100/H100), distribute independent task groups across separate `--device` workers in parallel and wait for all workers to finish before exporting tables and figures.
 
+**4-GPU Example (`cuda:0`–`cuda:3`):**
 ```bash
 mkdir -p logs
 python run_padong_benchmarks.py --tasks damped_oscillator dt_irrelevant long_horizon_wave_recall HalfCheetah-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0 > logs/gpu0.log 2>&1 &
 python run_padong_benchmarks.py --tasks Hopper-v5 Reacher-v5 Walker2d-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:1 > logs/gpu1.log 2>&1 &
 python run_padong_benchmarks.py --tasks PhysioNet2012-mortality PhysioNet2012-imputation PhysioNet2012-dense --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:2 > logs/gpu2.log 2>&1 &
 python run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:3 > logs/gpu3.log 2>&1 &
+wait
+```
+
+**8-GPU Example (`cuda:0`–`cuda:7`):**
+```bash
+mkdir -p logs
+python run_padong_benchmarks.py --tasks long_horizon_wave_recall --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:0 > logs/gpu0.log 2>&1 &
+python run_padong_benchmarks.py --tasks damped_oscillator dt_irrelevant HalfCheetah-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:1 > logs/gpu1.log 2>&1 &
+python run_padong_benchmarks.py --tasks Hopper-v5 Reacher-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:2 > logs/gpu2.log 2>&1 &
+python run_padong_benchmarks.py --tasks Walker2d-v5 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:3 > logs/gpu3.log 2>&1 &
+python run_padong_benchmarks.py --tasks PhysioNet2012-mortality --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:4 > logs/gpu4.log 2>&1 &
+python run_padong_benchmarks.py --tasks PhysioNet2012-imputation --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:5 > logs/gpu5.log 2>&1 &
+python run_padong_benchmarks.py --tasks PhysioNet2012-dense --data-root data/physionet2012 --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:6 > logs/gpu6.log 2>&1 &
+python run_padong_benchmarks.py --tasks ETH_UCY_JAAD-position ETH_UCY_JAAD-motion --data-root data/eth_ucy_jaad.npz --precision bf16 --laplacian-weight 1e-4 --strict-real-data --device cuda:7 > logs/gpu7.log 2>&1 &
 wait
 ```
 
