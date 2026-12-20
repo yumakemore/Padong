@@ -197,6 +197,7 @@ def main() -> None:
         if task_file.exists() and not args.force:
             print(f"[Resume] Skipping completed task {task} (use --force to rerun)")
             master[task] = json.loads(task_file.read_text())
+            master_path.write_text(json.dumps(master, indent=2))
             continue
 
         bundle = get_benchmark_bundle(task, data_root=args.data_root, strict_real_data=args.strict_real_data)
