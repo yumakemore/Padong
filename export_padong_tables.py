@@ -76,7 +76,7 @@ def build_rq3_table(master: Dict[str, dict]) -> str:
         "\\begin{table}[t]",
         "\\centering",
         "\\small",
-        "\\caption{RQ3 causal timing-intervention diagnostics on trained Padong models.}",
+        "\\caption{RQ3 temporal interval-intervention diagnostics on trained Padong models.}",
         "\\label{tab:padong_rq3}",
         "\\begin{tabular}{lrrrr}",
         "\\toprule",

@@ -12,7 +12,7 @@
 **Padong** (pronounced *pah-dohng*) is a continuous-time sequence architecture built on [DAWIN](https://github.com/yumakemore/DAWIN) (`arXiv:2611.30025`). Each **Padong** layer fuses two closed-form continuous-time operators inside a Pre-Norm residual block:
 
 1. **Non-Local Damped Wave Interference (`PadongInterference`):** Projects events into complex wave states via `DAWINLinear`, computes pairwise phase-resonant interference modulated by the damper evolution operator **D<sub>h</sub>(Δτ<sub>ij</sub>) = exp(−(γ<sub>h</sub> + iω<sub>h</sub>)Δτ<sub>ij</sub>)** across elapsed timestamps **τ<sub>i</sub> − τ<sub>j</sub>**, and transports attended values forward in closed form without ODE solvers.
-2. **Local Associative Wave Integration (`DAWINLinear`):** Propagates high-frequency quadrature states across irregular intervals **Δt<sub>i</sub>** in ***O*(log *L*)** parallel depth with uniform BIBO stability (**γ<sub>m</sub> > 0**).
+2. **Local Associative Wave Integration (`DAWINLinear`):** Propagates high-frequency quadrature states across irregular intervals **Δt<sub>i</sub>** in ***O*(log *L*)** parallel depth with bounded wave-state stability (**γ<sub>m</sub> > 0**, **Δt<sub>i</sub> ≥ Δt<sub>min</sub> > 0**).
 
 ## Installation & Quickstart
 
@@ -117,7 +117,7 @@ pip install -r requirements.txt
 tar -xzf data/dawin_external_data.tar.gz
 ```
 
-Run both verification suites to validate continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), **Theorem 3** (Uniform BIBO Stability under $\|\mathbf{x}_i\| = 10^6$), parameter parity ($\le 3\%$), and BF16 autocast stability:
+Run both verification suites to validate continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), **Theorem 3** (Bounded Wave-State and Value-Transport Stability under $\|\mathbf{x}_i\|_2 = 10^6$ and $\Delta t_i \ge \Delta t_{\min} > 0$), parameter parity ($\le 3\%$), and BF16 autocast stability:
 
 ```bash
 python verify_padong_theory.py
@@ -200,7 +200,7 @@ Running the benchmark and export scripts populates `./results_padong` with:
 
 ### Verification Suites & Interactive Notebooks
 
-* `verify_padong_theory.py`: Validates strict continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), and **Theorem 3** (Uniform BIBO Stability under $\|\mathbf{x}_i\| = 10^6$).
+* `verify_padong_theory.py`: Validates strict continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), and **Theorem 3** (Bounded Wave-State and Value-Transport Stability under $\|\mathbf{x}_i\|_2 = 10^6$ and $\Delta t_i \ge \Delta t_{\min} > 0$).
 * `verify_padong_harness.py`: Validates parameter parity ($\le 3\%$), BF16 autocast stability across comparators, gradient flow, and the end-to-end benchmark/export pipeline.
 * [`Padong_Quickstart.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb): Lightweight 30-second Google Colab quickstart demo (`pip install padong`) verifying $\Delta t$-shuffling causality and out-of-range horizon extrapolation.
 * [`Padong_10seed.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_10seed.ipynb): End-to-end Google Colab notebook reproducing all 12-task, 10-seed (`101`–`110`) benchmarks, RQ3 $\Delta t$-interventions, RQ4 GPU scaling, and LaTeX/figure exports with Google Drive checkpointing.

@@ -62,7 +62,7 @@ def test_bibo_and_gradients():
     (y.pow(2).mean() + 1e-4 * model.laplacian_penalty()).backward()
     for name, p in model.named_parameters():
         assert p.grad is not None and torch.isfinite(p.grad).all(), f"Bad grad: {name}"
-    print(f"[PASS] Theorem 3 (BIBO stability under ||x||=1e6 & clean gradients) verified")
+    print(f"[PASS] Theorem 3 (Bounded wave-state stability under ||x||_2=1e6 & clean gradients) verified")
 
 
 if __name__ == "__main__":

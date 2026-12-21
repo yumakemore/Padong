@@ -42,7 +42,7 @@ def verify_causality_and_bibo() -> None:
         x_spike[:, 5, :] = 1e6
         y_spike = padong(x_spike, dt)
         assert torch.isfinite(y_spike).all(), "Non-finite output under ||x|| ~ 1e6 outlier"
-    print(f"[PASS] Continuous-time causality (leak={max_future_leak:.2e}) & BIBO outlier stability")
+    print(f"[PASS] Continuous-time causality (leak={max_future_leak:.2e}) & bounded wave-state outlier stability")
 
 
 def verify_bf16_wide_range() -> None:

@@ -52,9 +52,9 @@ TASK_LABELS = {
 
 def plot_rq1_rq2(master: Dict[str, dict], fig_dir: Path, formats: List[str]) -> None:
     tasks = list(master.keys())
-    ncols = 4
+    ncols = 3
     nrows = int(np.ceil(len(tasks) / ncols))
-    fig, axes = plt.subplots(nrows, ncols, figsize=(3.4 * ncols, 2.5 * nrows))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(3.8 * ncols, 2.7 * nrows))
     axes_flat = np.atleast_1d(axes).ravel()
 
     for idx, task in enumerate(tasks):
@@ -106,7 +106,7 @@ def plot_rq3(master: Dict[str, dict], fig_dir: Path, formats: List[str]) -> None
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=8)
     ax.set_xlabel("Relative test error degradation under $\\Delta t$ intervention (%)", fontsize=8.5)
-    ax.set_title("RQ3: Causal Utilization of Physical Intervals", fontsize=9.5, fontweight="bold")
+    ax.set_title("RQ3: Causal Sensitivity to Temporal Interval Interventions", fontsize=9.5, fontweight="bold")
     ax.grid(axis="x", alpha=0.25)
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(fontsize=7.5, loc="lower right")
@@ -114,6 +114,8 @@ def plot_rq3(master: Dict[str, dict], fig_dir: Path, formats: List[str]) -> None
     for fmt in formats:
         fig.savefig(fig_dir / f"fig_padong_rq3.{fmt}", dpi=300, bbox_inches="tight")
     plt.close(fig)
+
+
 def plot_rq4(records: List[dict], fig_dir: Path, formats: List[str], target_seq_len: int = 512) -> None:
     sub = [r for r in records if r["seq_len"] == target_seq_len]
     if not sub:
@@ -181,5 +183,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
