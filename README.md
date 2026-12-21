@@ -117,7 +117,7 @@ pip install -r requirements.txt
 tar -xzf data/dawin_external_data.tar.gz
 ```
 
-Run both verification suites to validate continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), **Theorem 3** (Bounded Wave-State and Value-Transport Stability under $\|\mathbf{x}_i\|_2 = 10^6$ and $\Delta t_i \ge \Delta t_{\min} > 0$), parameter parity ($\le 3\%$), and BF16 autocast stability:
+Run both verification suites to validate continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), **Theorem 3** (Bounded Wave-State and Value-Transport Stability under ‖<b>x</b><sub><i>i</i></sub>‖<sub>2</sub> = 10<sup>6</sup> and Δ<i>t<sub>i</sub></i> ≥ Δ<i>t</i><sub>min</sub> > 0), parameter parity ($\le 3\%$), and BF16 autocast stability:
 
 ```bash
 python verify_padong_theory.py
@@ -214,7 +214,7 @@ python3 export_padong_tables.py --results-dir results_padong --precision bf16
 
 ### Verification Suites & Interactive Notebooks
 
-* `verify_padong_theory.py`: Validates strict continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), and **Theorem 3** (Bounded Wave-State and Value-Transport Stability under $\|\mathbf{x}_i\|_2 = 10^6$ and $\Delta t_i \ge \Delta t_{\min} > 0$).
+* `verify_padong_theory.py`: Validates strict continuous-time causality, **Theorem 1** (Exact RoPE Equivalence at $\gamma_h \to 0^+$ on $\tau_i = i$), and **Theorem 3** (Bounded Wave-State and Value-Transport Stability under ‖<b>x</b><sub><i>i</i></sub>‖<sub>2</sub> = 10<sup>6</sup> and Δ<i>t<sub>i</sub></i> ≥ Δ<i>t</i><sub>min</sub> > 0).
 * `verify_padong_harness.py`: Validates parameter parity ($\le 3\%$), BF16 autocast stability across comparators, gradient flow, and the end-to-end benchmark/export pipeline.
 * [`Padong_Quickstart.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb): Lightweight 30-second Google Colab quickstart demo (`pip install padong`) verifying $\Delta t$-shuffling causality and out-of-range horizon extrapolation.
 * [`Padong_10seed.ipynb`](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_10seed.ipynb): End-to-end Google Colab notebook reproducing all 12-task, 10-seed (`101`–`110`) benchmarks, RQ3 $\Delta t$-interventions, RQ4 GPU scaling, and LaTeX/figure exports with Google Drive checkpointing.
