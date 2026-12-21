@@ -106,7 +106,7 @@ def plot_rq3(master: Dict[str, dict], fig_dir: Path, formats: List[str]) -> None
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=8)
     ax.set_xlabel("Relative test error degradation under $\\Delta t$ intervention (%)", fontsize=8.5)
-    ax.set_title("RQ3: Causal Sensitivity to Temporal Interval Interventions", fontsize=9.5, fontweight="bold")
+    ax.set_title("RQ3: Temporal Interval Sensitivity Under Controlled Interventions", fontsize=9.5, fontweight="bold")
     ax.grid(axis="x", alpha=0.25)
     ax.spines[["top", "right"]].set_visible(False)
     ax.legend(fontsize=7.5, loc="lower right")
