@@ -181,6 +181,20 @@ Running the benchmark and export scripts populates `./results_padong` with:
 * `padong_tables_<precision>.tex`: Ready-to-include LaTeX `booktabs` tables (`\begin{table*}`).
 * `figures/fig_padong_rq*.{pdf,png}`: Publication-ready accuracy comparison, timing-intervention, and GPU scaling figures.
 
+### Benchmark Artifacts & Reproducibility
+
+To support transparent verification without re-running multi-hour GPU sweeps, all 10-seed benchmark summaries, temporal interval-sensitivity diagnostics, hardware scaling logs, and compiled LaTeX tables reported in the manuscript are committed under [`results_padong/`](results_padong/):
+
+* **Aggregated Benchmark & RQ3 Summaries**: [`results_padong/master_benchmark_summary_bf16.json`](results_padong/master_benchmark_summary_bf16.json) and per-task result files (`results_padong/*_bf16_results.json`) across all 12 benchmarks and 10 parameter-matched architectures.
+* **GPU Latency & Memory Scaling (RQ4)**: [`results_padong/rq4_scaling_bf16.json`](results_padong/rq4_scaling_bf16.json).
+* **Compiled LaTeX Tables & Figures**: [`results_padong/padong_tables_bf16.tex`](results_padong/padong_tables_bf16.tex) and vector/raster plots in [`results_padong/figures/`](results_padong/figures/).
+
+To regenerate the LaTeX tables directly from the committed JSON summaries:
+
+```bash
+python3 export_padong_tables.py --results-dir results_padong --precision bf16
+```
+
 ## Repository Structure
 
 ### Core Architecture & PyPI Package (`padong/`)

@@ -1,0 +1,482 @@
+[
+  {
+    "seq_len": 32,
+    "batch_size": 1,
+    "model": "Padong",
+    "latency_ms": 30.810301920282654,
+    "throughput_mtrans": 0.0010386136456174797,
+    "peak_vram_mib": 11.8603515625
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 1,
+    "model": "Padong-Linear",
+    "latency_ms": 38.38959260028787,
+    "throughput_mtrans": 0.0008335592495909958,
+    "peak_vram_mib": 15.9443359375
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 1,
+    "model": "Padong-Undamped",
+    "latency_ms": 1090.6725914299022,
+    "throughput_mtrans": 2.933969392047077e-05,
+    "peak_vram_mib": 14.7041015625
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 1,
+    "model": "DAWIN-Transformer",
+    "latency_ms": 1.3372745201922953,
+    "throughput_mtrans": 0.0239292677134075,
+    "peak_vram_mib": 15.65087890625
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 1,
+    "model": "Time-Transformer",
+    "latency_ms": 0.6030849402304739,
+    "throughput_mtrans": 0.0530605191165459,
+    "peak_vram_mib": 16.431640625
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 1,
+    "model": "RoPE-Transformer",
+    "latency_ms": 1.160989970085211,
+    "throughput_mtrans": 0.027562684281976488,
+    "peak_vram_mib": 18.02685546875
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 1,
+    "model": "ContiFormer",
+    "latency_ms": 0.8190842700423673,
+    "throughput_mtrans": 0.03906801921412164,
+    "peak_vram_mib": 19.41357421875
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 1,
+    "model": "GRU-D",
+    "latency_ms": 4.1224242898169905,
+    "throughput_mtrans": 0.007762422727579212,
+    "peak_vram_mib": 20.66162109375
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 1,
+    "model": "S5",
+    "latency_ms": 9.306672370294109,
+    "throughput_mtrans": 0.0034383933082398534,
+    "peak_vram_mib": 23.01416015625
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 1,
+    "model": "Mamba",
+    "latency_ms": 7.2658434201730415,
+    "throughput_mtrans": 0.004404168676571604,
+    "peak_vram_mib": 24.38525390625
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 256,
+    "model": "Padong",
+    "latency_ms": 29.928954979986884,
+    "throughput_mtrans": 0.27371486927886013,
+    "peak_vram_mib": 168.560546875
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 256,
+    "model": "Padong-Linear",
+    "latency_ms": 38.96879434003495,
+    "throughput_mtrans": 0.210219488150391,
+    "peak_vram_mib": 850.63720703125
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 256,
+    "model": "Padong-Undamped",
+    "latency_ms": 29.544419750454836,
+    "throughput_mtrans": 0.2772774036245503,
+    "peak_vram_mib": 171.404296875
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 256,
+    "model": "DAWIN-Transformer",
+    "latency_ms": 1.4213329798076302,
+    "throughput_mtrans": 5.763603684977987,
+    "peak_vram_mib": 51.974609375
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 256,
+    "model": "Time-Transformer",
+    "latency_ms": 0.668748400057666,
+    "throughput_mtrans": 12.249748932922465,
+    "peak_vram_mib": 59.63623046875
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 256,
+    "model": "RoPE-Transformer",
+    "latency_ms": 1.3445733103435487,
+    "throughput_mtrans": 6.092639156958189,
+    "peak_vram_mib": 94.6044921875
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 256,
+    "model": "ContiFormer",
+    "latency_ms": 0.9665059403050691,
+    "throughput_mtrans": 8.475892033746081,
+    "peak_vram_mib": 81.97998046875
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 256,
+    "model": "GRU-D",
+    "latency_ms": 4.814265969907865,
+    "throughput_mtrans": 1.7016093525378653,
+    "peak_vram_mib": 40.14990234375
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 256,
+    "model": "S5",
+    "latency_ms": 10.14828147017397,
+    "throughput_mtrans": 0.8072302708666954,
+    "peak_vram_mib": 103.544921875
+  },
+  {
+    "seq_len": 32,
+    "batch_size": 256,
+    "model": "Mamba",
+    "latency_ms": 8.184247729950584,
+    "throughput_mtrans": 1.0009472184011545,
+    "peak_vram_mib": 83.55615234375
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 1,
+    "model": "Padong",
+    "latency_ms": 45.21946807974018,
+    "throughput_mtrans": 0.011322556892910311,
+    "peak_vram_mib": 41.90673828125
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 1,
+    "model": "Padong-Linear",
+    "latency_ms": 62.75239848997444,
+    "throughput_mtrans": 0.008159050686832299,
+    "peak_vram_mib": 65.04150390625
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 1,
+    "model": "Padong-Undamped",
+    "latency_ms": 44.7135533799883,
+    "throughput_mtrans": 0.01145066677320142,
+    "peak_vram_mib": 44.75048828125
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 1,
+    "model": "DAWIN-Transformer",
+    "latency_ms": 1.2162627803627402,
+    "throughput_mtrans": 0.42096166080762604,
+    "peak_vram_mib": 18.38037109375
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 1,
+    "model": "Time-Transformer",
+    "latency_ms": 0.6080724799539894,
+    "throughput_mtrans": 0.8420048873758292,
+    "peak_vram_mib": 28.07763671875
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 1,
+    "model": "RoPE-Transformer",
+    "latency_ms": 1.1538446397753432,
+    "throughput_mtrans": 0.44373391559862674,
+    "peak_vram_mib": 32.375
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 1,
+    "model": "ContiFormer",
+    "latency_ms": 0.8298708294751123,
+    "throughput_mtrans": 0.6169634861413752,
+    "peak_vram_mib": 47.23291015625
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 1,
+    "model": "GRU-D",
+    "latency_ms": 617.5680952903349,
+    "throughput_mtrans": 0.0008290583725172775,
+    "peak_vram_mib": 21.89013671875
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 1,
+    "model": "S5",
+    "latency_ms": 141.18809432024136,
+    "throughput_mtrans": 0.003626368090489889,
+    "peak_vram_mib": 27.78515625
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 1,
+    "model": "Mamba",
+    "latency_ms": 116.55055096023716,
+    "throughput_mtrans": 0.004392943626449916,
+    "peak_vram_mib": 27.46728515625
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 16,
+    "model": "Padong",
+    "latency_ms": 47.05949826980941,
+    "throughput_mtrans": 0.17407750403610875,
+    "peak_vram_mib": 500.05908203125
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 16,
+    "model": "Padong-Linear",
+    "latency_ms": 60.823261899640784,
+    "throughput_mtrans": 0.13468531190446367,
+    "peak_vram_mib": 850.66064453125
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 16,
+    "model": "Padong-Undamped",
+    "latency_ms": 45.61769428953994,
+    "throughput_mtrans": 0.1795794401182265,
+    "peak_vram_mib": 502.90283203125
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 16,
+    "model": "DAWIN-Transformer",
+    "latency_ms": 1.430686810053885,
+    "throughput_mtrans": 5.725921244560477,
+    "peak_vram_mib": 51.3447265625
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 16,
+    "model": "Time-Transformer",
+    "latency_ms": 0.90679298969917,
+    "throughput_mtrans": 9.034035433729708,
+    "peak_vram_mib": 190.38232421875
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 16,
+    "model": "RoPE-Transformer",
+    "latency_ms": 1.279727229848504,
+    "throughput_mtrans": 6.401364141458317,
+    "peak_vram_mib": 249.5859375
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 16,
+    "model": "ContiFormer",
+    "latency_ms": 2.9351812199456617,
+    "throughput_mtrans": 2.790969070097708,
+    "peak_vram_mib": 464.47900390625
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 16,
+    "model": "GRU-D",
+    "latency_ms": 1080.7654410798568,
+    "throughput_mtrans": 0.007579813055286897,
+    "peak_vram_mib": 39.85009765625
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 16,
+    "model": "S5",
+    "latency_ms": 154.1392609803006,
+    "throughput_mtrans": 0.053146745014217754,
+    "peak_vram_mib": 103.2822265625
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 16,
+    "model": "Mamba",
+    "latency_ms": 114.58348657004535,
+    "throughput_mtrans": 0.07149372257050493,
+    "peak_vram_mib": 75.41552734375
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 256,
+    "model": "Padong",
+    "latency_ms": 58.945143679738976,
+    "throughput_mtrans": 2.2236267793686446,
+    "peak_vram_mib": 7828.49658203125
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 256,
+    "model": "Padong-Linear",
+    "latency_ms": 668.1269257504027,
+    "throughput_mtrans": 0.19617829329777015,
+    "peak_vram_mib": 13420.16845703125
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 256,
+    "model": "Padong-Undamped",
+    "latency_ms": 603.6258486803854,
+    "throughput_mtrans": 0.2171411318560042,
+    "peak_vram_mib": 7831.34033203125
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 256,
+    "model": "DAWIN-Transformer",
+    "latency_ms": 4.0580611902987584,
+    "throughput_mtrans": 32.29916796556494,
+    "peak_vram_mib": 585.1923828125
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 256,
+    "model": "Time-Transformer",
+    "latency_ms": 11.205064300447702,
+    "throughput_mtrans": 11.697567857309215,
+    "peak_vram_mib": 2787.25732421875
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 256,
+    "model": "RoPE-Transformer",
+    "latency_ms": 13.430949760368094,
+    "throughput_mtrans": 9.758952444805198,
+    "peak_vram_mib": 3707.9609375
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 256,
+    "model": "ContiFormer",
+    "latency_ms": 42.630511299939826,
+    "throughput_mtrans": 3.0746053941929854,
+    "peak_vram_mib": 7140.41650390625
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 256,
+    "model": "GRU-D",
+    "latency_ms": 74.31728199997451,
+    "throughput_mtrans": 1.763681292865971,
+    "peak_vram_mib": 329.96240234375
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 256,
+    "model": "S5",
+    "latency_ms": 155.52819076983724,
+    "throughput_mtrans": 0.8427539685970538,
+    "peak_vram_mib": 1304.107421875
+  },
+  {
+    "seq_len": 512,
+    "batch_size": 256,
+    "model": "Mamba",
+    "latency_ms": 651.0139927204,
+    "throughput_mtrans": 0.20133515018976453,
+    "peak_vram_mib": 847.50927734375
+  },
+  {
+    "seq_len": 4096,
+    "batch_size": 16,
+    "model": "Padong",
+    "latency_ms": 115.23384784988593,
+    "throughput_mtrans": 0.5687217881101492,
+    "peak_vram_mib": 8991.74658203125
+  },
+  {
+    "seq_len": 4096,
+    "batch_size": 16,
+    "model": "Padong-Linear",
+    "latency_ms": 598.7264211097499,
+    "throughput_mtrans": 0.10945900780280896,
+    "peak_vram_mib": 6716.41845703125
+  },
+  {
+    "seq_len": 4096,
+    "batch_size": 16,
+    "model": "Padong-Undamped",
+    "latency_ms": 116.03356724022888,
+    "throughput_mtrans": 0.5648020789046175,
+    "peak_vram_mib": 8994.59033203125
+  },
+  {
+    "seq_len": 4096,
+    "batch_size": 16,
+    "model": "DAWIN-Transformer",
+    "latency_ms": 4.823260279954411,
+    "throughput_mtrans": 13.587489829725598,
+    "peak_vram_mib": 315.9892578125
+  },
+  {
+    "seq_len": 4096,
+    "batch_size": 16,
+    "model": "Time-Transformer",
+    "latency_ms": 31.56297845998779,
+    "throughput_mtrans": 2.0763566430550786,
+    "peak_vram_mib": 17721.25732421875
+  },
+  {
+    "seq_len": 4096,
+    "batch_size": 16,
+    "model": "RoPE-Transformer",
+    "latency_ms": 31.453710570349358,
+    "throughput_mtrans": 2.0835697541446567,
+    "peak_vram_mib": 12630.7109375
+  },
+  {
+    "seq_len": 4096,
+    "batch_size": 16,
+    "model": "ContiFormer",
+    "latency_ms": 343.0172688595485,
+    "throughput_mtrans": 0.19105743631477137,
+    "peak_vram_mib": 26891.66650390625
+  },
+  {
+    "seq_len": 4096,
+    "batch_size": 16,
+    "model": "GRU-D",
+    "latency_ms": 1086.942493210081,
+    "throughput_mtrans": 0.0602938981679258,
+    "peak_vram_mib": 175.60009765625
+  },
+  {
+    "seq_len": 4096,
+    "batch_size": 16,
+    "model": "S5",
+    "latency_ms": 3385.401527690119,
+    "throughput_mtrans": 0.019358412721198134,
+    "peak_vram_mib": 675.2197265625
+  },
+  {
+    "seq_len": 4096,
+    "batch_size": 16,
+    "model": "Mamba",
+    "latency_ms": 3461.54510998982,
+    "throughput_mtrans": 0.018932585859091328,
+    "peak_vram_mib": 432.19677734375
+  }
+]
