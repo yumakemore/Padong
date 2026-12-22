@@ -9,3 +9,4 @@ data/physionet2012/
 data/*.npz
 release_how.txt
 
+hf_padong/
