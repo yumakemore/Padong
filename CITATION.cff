@@ -1,12 +1,31 @@
 cff-version: 1.2.0
-message: "If you use Padong in your research, please cite this software."
-title: "Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration"
-version: "0.2.7"
-doi: "10.5281/zenodo.24968225"
-date-released: "2026-12-08"
-license: "MIT"
-repository-code: "https://github.com/yumakemore/Padong"
+title: "Padong: Continuous-Time Wave Sequence Architecture for Asynchronous Trajectories and Oscillatory Systems"
+message: "If you use Padong or its benchmark suite, please cite both the preprint and the software repository."
+type: software
 authors:
-  - family-names: "Yu"
-    given-names: "Byunggu"
+  - family-names: Yu
+    given-names: Byunggu
+    orcid: "https://orcid.org/0000-0002-0732-6535"
     affiliation: "University of the District of Columbia"
+  - family-names: Kim
+    given-names: Justin
+    affiliation: "University of the District of Columbia"
+doi: 10.5281/zenodo.24968225
+url: "https://github.com/yumakemore/Padong"
+repository-code: "https://github.com/yumakemore/Padong"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Padong: Continuous-Time Wave Sequence Architecture for Asynchronous Trajectories and Oscillatory Systems"
+  authors:
+    - family-names: Yu
+      given-names: Byunggu
+      orcid: "https://orcid.org/0000-0002-0732-6535"
+    - family-names: Kim
+      given-names: Justin
+  year: 2026
+  month: 12
+  publisher:
+    name: Zenodo
+  doi: 10.5281/zenodo.25516008
+  url: "https://doi.org/10.5281/zenodo.25516008"

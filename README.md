@@ -3,7 +3,8 @@
 **Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration**
 
 [![PyPI version](https://img.shields.io/pypi/v/padong.svg)](https://pypi.org/project/padong/)
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24968225-blue.svg)](https://doi.org/10.5281/zenodo.24968225)
+[![Preprint DOI](https://img.shields.io/badge/Preprint-10.5281%2Fzenodo.25516008-blue.svg)](https://doi.org/10.5281/zenodo.25516008)
+[![Software DOI](https://img.shields.io/badge/Software_DOI-10.5281%2Fzenodo.24968225-blue.svg)](https://doi.org/10.5281/zenodo.24968225)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Verification CI](https://github.com/yumakemore/Padong/actions/workflows/ci.yml/badge.svg)](https://github.com/yumakemore/Padong/actions/workflows/ci.yml)
 [![Quickstart in Colab](https://img.shields.io/badge/Colab-Quickstart_%2830s%29-F9AB00)](https://colab.research.google.com/github/yumakemore/Padong/blob/main/Padong_Quickstart.ipynb)
@@ -224,6 +225,16 @@ python3 export_padong_tables.py --results-dir results_padong --precision bf16
 If you find Padong useful in your research, please cite the software archive and PyPI distribution:
 
 ```bibtex
+@misc{yu2026padong,
+  author    = {Yu, Byunggu and Kim, Justin},
+  title     = {Padong: Continuous-Time Wave Sequence Architecture for Asynchronous Trajectories and Oscillatory Systems},
+  year      = {2026},
+  month     = dec,
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25516008},
+  url       = {https://doi.org/10.5281/zenodo.25516008}
+}
+
 @software{yu2026padong_code,
   author    = {Yu, Byunggu},
   title     = {Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration},
