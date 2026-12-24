@@ -3,6 +3,7 @@
 **Padong: Continuous-Time Sequence Modeling via Damped Wave Interference and Associative Integration**
 
 [![PyPI version](https://img.shields.io/pypi/v/padong.svg)](https://pypi.org/project/padong/)
+[![arXiv](https://img.shields.io/badge/arXiv-2612.38462-b31b1b.svg)](https://arxiv.org/abs/2612.38462)
 [![Preprint DOI](https://img.shields.io/badge/Preprint-10.5281%2Fzenodo.25516008-blue.svg)](https://doi.org/10.5281/zenodo.25516008)
 [![Software DOI](https://img.shields.io/badge/Software_DOI-10.5281%2Fzenodo.24968225-blue.svg)](https://doi.org/10.5281/zenodo.24968225)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -226,13 +227,15 @@ If you find Padong useful in your research, please cite the software archive and
 
 ```bibtex
 @misc{yu2026padong,
-  author    = {Yu, Byunggu and Kim, Justin},
-  title     = {Padong: Continuous-Time Wave Sequence Architecture for Asynchronous Trajectories and Oscillatory Systems},
-  year      = {2026},
-  month     = dec,
-  publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25516008},
-  url       = {https://doi.org/10.5281/zenodo.25516008}
+  author       = {Yu, Byunggu and Kim, Justin},
+  title        = {Padong: Continuous-Time Wave Sequence Architecture for Asynchronous Trajectories and Oscillatory Systems},
+  year         = {2026},
+  eprint       = {2612.38462},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.LG},
+  doi          = {10.48550/arXiv.2612.38462},
+  url          = {https://arxiv.org/abs/2612.38462},
+  note         = {Zenodo Preprint Concept DOI: \url{https://doi.org/10.5281/zenodo.25516008}}
 }
 
 @software{yu2026padong_code,

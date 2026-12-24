@@ -27,5 +27,11 @@ preferred-citation:
   month: 12
   publisher:
     name: Zenodo
-  doi: 10.5281/zenodo.25516008
-  url: "https://doi.org/10.5281/zenodo.25516008"
+  identifiers:
+    - type: doi
+      value: 10.48550/arXiv.2612.38462
+      description: arXiv Preprint DOI (arXiv:2612.38462)
+    - type: doi
+      value: 10.5281/zenodo.25516008
+      description: Zenodo Preprint Concept DOI
+  url: "https://arxiv.org/abs/2612.38462"
